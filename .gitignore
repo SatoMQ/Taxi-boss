@@ -1,0 +1,19 @@
+# Python Cache & Tools
+__pycache__/
+*.pyc
+taxiboss/__pycache__/
+taxiboss/build.py
+taxiboss/obfuscate.py
+
+# Raw Source Code (Private Local Only)
+taxiboss/src/
+taxiboss/dist/taxiboss.dev.luau
+taxiboss/test_*.luau
+taxiboss/test_navigation.luau
+taxiboss/test_lanepath.luau
+
+# IDE & Config files
+taxiboss/.agents/
+taxiboss/GEMINI.md
+.gemini/
+*.log
