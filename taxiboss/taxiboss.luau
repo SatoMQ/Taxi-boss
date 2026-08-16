@@ -208,6 +208,101 @@ local EMBEDDED_MODULES = {
 
         return VehicleService
     end,
+
+    ["src/adapters/RouteService.luau"] = function()
+        local PathfindingService = game:GetService("PathfindingService")
+        local RouteService = {}
+
+        local function extractVector3(item)
+            if VectorUtil and VectorUtil.extractVector3 then
+                local res = VectorUtil.extractVector3(item)
+                if res then return res end
+            end
+            if typeof(item) == "Vector3" then return item end
+            if typeof(item) == "CFrame" then return item.Position end
+            if typeof(item) == "Instance" and item:IsA("BasePart") then return item.Position end
+            if typeof(item) == "table" then
+                local px = item.x or item.X
+                local pz = item.y or item.Y
+                local py = item.z or item.Z
+                if type(px) == "number" and type(py) == "number" and type(pz) == "number" then
+                    return Vector3.new(px, py, pz)
+                end
+            end
+            return nil
+        end
+
+        function RouteService.fetchRoadPath(startPos, targetPos, rawFindPathFn)
+            local rawNodes = {}
+            if not rawFindPathFn then
+                table.insert(rawNodes, targetPos)
+                return rawNodes
+            end
+
+            local ok, result = pcall(function() return rawFindPathFn(startPos, targetPos) end)
+
+            if ok and result then
+                local listToParse = result
+                if type(result) == "table" then
+                    if type(result.path) == "table" then listToParse = result.path
+                    elseif type(result.waypoints) == "table" then listToParse = result.waypoints
+                    elseif type(result.nodes) == "table" then listToParse = result.nodes end
+                end
+
+                if type(listToParse) == "table" then
+                    for k, node in pairs(listToParse) do
+                        if type(k) == "number" then
+                            local pos = extractVector3(node)
+                            if pos then table.insert(rawNodes, pos) end
+                        end
+                    end
+                end
+            end
+
+            if #rawNodes == 0 then
+                table.insert(rawNodes, targetPos)
+                return rawNodes
+            end
+
+            local distFirst = (rawNodes[1] - startPos).Magnitude
+            local distLast = (rawNodes[#rawNodes] - startPos).Magnitude
+
+            local waypoints = {}
+            if distLast < distFirst and #rawNodes > 1 then
+                for i = #rawNodes, 1, -1 do
+                    table.insert(waypoints, rawNodes[i])
+                end
+            else
+                waypoints = rawNodes
+            end
+
+            return waypoints
+        end
+
+        function RouteService.getBypassWaypoints(startPos, endPos, model, vehicleServiceOverride)
+            local vs = vehicleServiceOverride or VehicleService
+            local agentRadius, agentHeight = 7.5, 10
+            if vs and vs.getDimensions then
+                agentRadius, agentHeight = vs.getDimensions(model)
+            end
+            local dynamicSpacing = math.clamp(agentRadius * 1.3, 10, 18)
+
+            local path = PathfindingService:CreatePath({
+                AgentRadius = agentRadius,
+                AgentHeight = agentHeight,
+                AgentCanJump = false,
+                WaypointSpacing = dynamicSpacing
+            })
+
+            local success = pcall(function() path:ComputeAsync(startPos, endPos) end)
+            if success and path.Status == Enum.PathStatus.Success then
+                return path:GetWaypoints()
+            end
+            return nil
+        end
+
+        return RouteService
+    end,
 }
 
 local function loadModule(relPath)
@@ -273,6 +368,7 @@ local Logger = loadModule("src/utils/Logger.luau")
 local VectorUtil = loadModule("src/utils/VectorUtil.luau")
 local GameState = loadModule("src/adapters/GameState.luau")
 local VehicleService = loadModule("src/adapters/VehicleService.luau")
+local RouteService = loadModule("src/adapters/RouteService.luau")
 
 local function getSharedStore()
     local ok, globals = pcall(function() return getscriptglobals() end)
@@ -321,6 +417,12 @@ if type(FindPathTable) == "table" and type(FindPathTable.findPath) == "function"
     rawFindPath = FindPathTable.findPath
 elseif type(FindPathTable) == "function" then
     rawFindPath = FindPathTable
+end
+
+if rawFindPath then
+    Logger.log("NavInit", "FindPathTable.findPath успешно подключен", "success")
+else
+    Logger.log("NavInit", "FindPathTable НЕ найден, будет fallback [targetPos]", "warn")
 end
 
 local State = {
@@ -531,78 +633,15 @@ local function getCustomer(root)
     return scanForCustomer(root)
 end
 
-local function fetchRoadPath(startPos, targetPos)
-    local rawNodes = {}
-    if not rawFindPath then 
-        table.insert(rawNodes, targetPos)
-        return rawNodes 
-    end
-
-    local ok, result = pcall(function() return rawFindPath(startPos, targetPos) end)
-
-    if ok and result then
-        local listToParse = result
-        if type(result) == "table" then
-            if type(result.path) == "table" then listToParse = result.path
-            elseif type(result.waypoints) == "table" then listToParse = result.waypoints
-            elseif type(result.nodes) == "table" then listToParse = result.nodes end
-        end
-
-        if type(listToParse) == "table" then
-            for k, node in pairs(listToParse) do
-                if type(k) == "number" then
-                    local pos = VectorUtil.extractVector3(node)
-                    if pos then table.insert(rawNodes, pos) end
-                end
-            end
-        end
-    end
-
-    if #rawNodes == 0 then
-        table.insert(rawNodes, targetPos)
-        return rawNodes
-    end
-
-    local distFirst = (rawNodes[1] - startPos).Magnitude
-    local distLast = (rawNodes[#rawNodes] - startPos).Magnitude
-
-    local waypoints = {}
-    if distLast < distFirst and #rawNodes > 1 then
-        for i = #rawNodes, 1, -1 do
-            table.insert(waypoints, rawNodes[i])
-        end
-    else
-        waypoints = rawNodes
-    end
-
-    return waypoints
-end
-
-local function getBypassWaypoints(startPos, endPos, model)
-    local agentRadius, agentHeight = VehicleService.getDimensions(model)
-    local dynamicSpacing = math.clamp(agentRadius * 1.3, 10, 18)
-
-    local path = PathfindingService:CreatePath({
-        AgentRadius = agentRadius,
-        AgentHeight = agentHeight,
-        AgentCanJump = false,
-        WaypointSpacing = dynamicSpacing
-    })
-
-    local success = pcall(function() path:ComputeAsync(startPos, endPos) end)
-    if success and path.Status == Enum.PathStatus.Success then
-        return path:GetWaypoints()
-    end
-    return nil
-end
-
 local function driveAlongNodes(model, targetPart)
     local primary = VehicleService.getPrimaryPart(model)
     if not primary or not targetPart then return false end
 
-    Logger.log("Route", "Starting route", "info")
-    local waypoints = fetchRoadPath(primary.Position, targetPart.Position)
+    local waypoints = RouteService.fetchRoadPath(primary.Position, targetPart.Position, rawFindPath)
     State.isNavigating = true
+
+    local totalDist = (targetPart.Position - primary.Position).Magnitude
+    Logger.log("Route", string.format("Маршрут построен: %d чекпоинтов | Дистанция: %.0f studs", #waypoints, totalDist), "info")
 
     VehicleService.setCollision(model, false)
 
@@ -628,6 +667,9 @@ local function driveAlongNodes(model, targetPart)
 
         if dist < threshold then
             currentIndex = currentIndex + 1
+            if currentIndex <= #waypoints then
+                Logger.log("RouteProgress", string.format("Чекпоинт %d/%d пройден", currentIndex - 1, #waypoints), "info")
+            end
             lastStuckCheckTime = os.clock()
             lastStuckCheckPos = primary.Position
             continue
@@ -648,7 +690,7 @@ local function driveAlongNodes(model, targetPart)
                 model:PivotTo(CFrame.new(safeBackPos, safeBackPos + Vector3.new(dirFlat.X, 0, dirFlat.Z)))
                 task.wait(0.15)
 
-                local bypassWaypoints = getBypassWaypoints(primary.Position, groundedTarget, model)
+                local bypassWaypoints = RouteService.getBypassWaypoints(primary.Position, groundedTarget, model, VehicleService)
 
                 if bypassWaypoints and #bypassWaypoints > 1 then
                     Logger.log("Vehicle", "Маршрут объезда встроен в путь", "info")
@@ -702,6 +744,7 @@ local function driveAlongNodes(model, targetPart)
     primary.AssemblyLinearVelocity = Vector3.zero
     primary.AssemblyAngularVelocity = Vector3.zero
     State.isNavigating = false
+    Logger.log("Route", "Маршрут завершен, цель достигнута", "success")
     return true
 end
 
