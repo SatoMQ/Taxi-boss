@@ -674,15 +674,17 @@ local function pickupCustomer(model, customer)
     task.wait(Settings.pickupDelay or 0.3)
 
     -- Активация ProximityPrompt
-    if customer.prompt and typeof(fireproximityprompt) == "function" then
-        pcall(function() fireproximityprompt(customer.prompt) end)
+    local prompt = GameState.findCustomerPrompt(customer.part)
+    if prompt and typeof(fireproximityprompt) == "function" then
+        pcall(function() fireproximityprompt(prompt) end)
     end
 
     local t0 = os.clock()
     repeat 
         task.wait(0.1)
-        if customer.prompt and typeof(fireproximityprompt) == "function" and not GameState.isInMission() then
-            pcall(function() fireproximityprompt(customer.prompt) end)
+        prompt = GameState.findCustomerPrompt(customer.part)
+        if prompt and typeof(fireproximityprompt) == "function" and not GameState.isInMission() then
+            pcall(function() fireproximityprompt(prompt) end)
         end
     until GameState.isInMission() or (os.clock() - t0 > 2.2)
 
