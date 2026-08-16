@@ -287,22 +287,50 @@ local function updateStats()
     if State.statLabels.errors then State.statLabels.errors:Set("Errors: " .. State.stats.errors) end
 end
 
+local function getCarBottomOffset(model)
+    if not model then return 1.2 end
+    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    if not primary then return 1.2 end
+
+    local lowestY = math.huge
+    for _, p in ipairs(model:GetDescendants()) do
+        if p:IsA("BasePart") then
+            local bottom = p.Position.Y - (p.Size.Y / 2)
+            if bottom < lowestY then lowestY = bottom end
+        end
+    end
+
+    if lowestY ~= math.huge then
+        local diff = primary.Position.Y - lowestY
+        return math.clamp(diff + 0.15, 0.6, 4.0)
+    end
+    return 1.2
+end
+
 local function getGroundedPosition(targetPos, model)
     local raycastParams = RaycastParams.new()
     raycastParams.FilterType = Enum.RaycastFilterType.Exclude
     raycastParams.IgnoreWater = true
-    if model then
-        raycastParams.FilterDescendantsInstances = { model }
-    end
+
+    local filterList = {}
+    if model then table.insert(filterList, model) end
+    if LocalPlayer.Character then table.insert(filterList, LocalPlayer.Character) end
+
+    local markers = Workspace:FindFirstChild("ParkingMarkers")
+    if markers then table.insert(filterList, markers) end
+
+    local newCustomers = Workspace:FindFirstChild("NewCustomers")
+    if newCustomers then table.insert(filterList, newCustomers) end
+
+    local customers = Workspace:FindFirstChild("Customers")
+    if customers then table.insert(filterList, customers) end
+
+    raycastParams.FilterDescendantsInstances = filterList
 
     local rayOrigin = Vector3.new(targetPos.X, targetPos.Y + 50, targetPos.Z)
     local result = Workspace:Raycast(rayOrigin, Vector3.new(0, -150, 0), raycastParams)
 
-    local offset = 2.8
-    if model then
-        local sizeY = model:GetExtentsSize().Y
-        offset = math.clamp((sizeY / 2) + 0.5, 2.5, 6.0)
-    end
+    local offset = getCarBottomOffset(model)
 
     if result then
         return Vector3.new(targetPos.X, result.Position.Y + offset, targetPos.Z)
@@ -725,21 +753,47 @@ local function finishDestination(model, destination)
     Logger.log("Delivery", "Approaching destination", "info")
     driveAlongNodes(model, destination)
 
-    task.wait(math.random(5, 15) / 100)
+    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    local originalAnchored = primary and primary.Anchored or false
 
-    State.arrivalKeyDown = true
-    pcall(function() VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.LeftShift, false, game) end)
-
-    local startTime = os.clock()
-    repeat 
-        task.wait(0.1)
-        if model.PrimaryPart then
-            model.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
-            model.PrimaryPart.AssemblyAngularVelocity = Vector3.zero
+    local function cleanupAnchor()
+        pcall(releaseArrivalKey)
+        if primary and primary.Parent then
+            pcall(function()
+                primary.Anchored = originalAnchored
+                primary.AssemblyLinearVelocity = Vector3.zero
+                primary.AssemblyAngularVelocity = Vector3.zero
+            end)
         end
-    until not GameState.destinationPart() or not Settings.enabled or not GameState.isInMission() or (os.clock() - startTime > Settings.arrivalTimeout)
+    end
 
-    releaseArrivalKey()
+    local function runArrival()
+        if primary and primary.Parent then
+            local groundTarget = getGroundedPosition(destination.Position, model)
+            local boxRotation = destination.CFrame - destination.CFrame.Position
+            model:PivotTo(CFrame.new(groundTarget) * boxRotation)
+
+            primary.AssemblyLinearVelocity = Vector3.zero
+            primary.AssemblyAngularVelocity = Vector3.zero
+            primary.Anchored = true
+        end
+
+        task.wait(math.random(5, 15) / 100)
+
+        State.arrivalKeyDown = true
+        pcall(function() VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.LeftShift, false, game) end)
+
+        local startTime = os.clock()
+        repeat 
+            task.wait(0.1)
+        until not GameState.destinationPart() or not Settings.enabled or not GameState.isInMission() or (os.clock() - startTime > Settings.arrivalTimeout)
+    end
+
+    local ok, err = pcall(runArrival)
+    cleanupAnchor()
+    if not ok then
+        error(err)
+    end
 
     if not GameState.isInMission() then
         State.stats.deliveries = State.stats.deliveries + 1
