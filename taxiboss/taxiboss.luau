@@ -34,6 +34,89 @@ local EMBEDDED_MODULES = {
         end
         return VectorUtil
     end,
+
+    ["src/adapters/GameState.luau"] = function()
+        local Players = game:GetService("Players")
+        local Workspace = game:GetService("Workspace")
+        local LocalPlayer = Players.LocalPlayer
+
+        local GameState = {}
+
+        function GameState.valueOf(name, fallback)
+            local vars = LocalPlayer:FindFirstChild("variables")
+            local obj = vars and vars:FindFirstChild(name)
+            if obj then 
+                local ok, val = pcall(function() return obj.Value end) 
+                if ok then return val end 
+            end
+            return fallback
+        end
+
+        function GameState.isInMission()
+            return GameState.valueOf("inMission", false) == true
+        end
+
+        function GameState.characterParts()
+            local character = LocalPlayer.Character
+            local humanoid = character and character:FindFirstChildOfClass("Humanoid") or nil
+            local root = character and character:FindFirstChild("HumanoidRootPart") or nil
+            return character, humanoid, root
+        end
+
+        function GameState.getVehicle()
+            local _, humanoid = GameState.characterParts()
+            local seat = humanoid and humanoid.SeatPart or nil
+            if seat then
+                local candidate = seat.Parent and seat.Parent.Parent or nil
+                local vehicles = Workspace:FindFirstChild("Vehicles")
+                if candidate and candidate:IsA("Model") and vehicles and candidate:IsDescendantOf(vehicles) then
+                    return candidate
+                end
+            end
+            local vehicles = Workspace:FindFirstChild("Vehicles")
+            if not vehicles then return nil end
+            for _, item in ipairs(vehicles:GetDescendants()) do
+                if item:IsA("ObjectValue") and item.Name == "Player" and item.Value == LocalPlayer then
+                    return item:FindFirstAncestorOfClass("Model")
+                end
+            end
+            return nil
+        end
+
+        function GameState.destinationPart()
+            local markers = Workspace:FindFirstChild("ParkingMarkers")
+            return markers and markers:FindFirstChild("destinationPart") or nil
+        end
+
+        function GameState.findCustomerPrompt(part)
+            if not part then return nil end
+            local client = part:FindFirstChild("Client")
+            local promptPart = client and client:FindFirstChild("PromptPart") or nil
+            local prompt = promptPart and promptPart:FindFirstChild("CustomerPrompt") or nil
+            if prompt and prompt:IsA("ProximityPrompt") then return prompt end
+            return part:FindFirstChildWhichIsA("ProximityPrompt", true)
+        end
+
+        function GameState.getVehicleSeats()
+            local character = LocalPlayer.Character
+            if not character then return 4 end
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if not humanoid or not humanoid.SeatPart then return 4 end
+            
+            local carModel = humanoid.SeatPart:FindFirstAncestorOfClass("Model")
+            if not carModel then return 4 end
+
+            local seats = 0
+            for _, desc in ipairs(carModel:GetDescendants()) do
+                if desc:IsA("Seat") and not desc:IsA("VehicleSeat") then
+                    seats = seats + 1
+                end
+            end
+            return seats > 0 and seats or (tonumber(carModel:GetAttribute("Seats")) or 4)
+        end
+
+        return GameState
+    end,
 }
 
 local function loadModule(relPath)
@@ -55,6 +138,7 @@ local function loadModule(relPath)
             relPath,
             "taxiboss/" .. relPath,
             "src/utils/" .. (relPath:match("[^/]+$") or ""),
+            "src/adapters/" .. (relPath:match("[^/]+$") or ""),
         }
         for _, path in ipairs(searchPaths) do
             local ok, content = pcall(readfile, path)
@@ -96,8 +180,7 @@ end
 
 local Logger = loadModule("src/utils/Logger.luau")
 local VectorUtil = loadModule("src/utils/VectorUtil.luau")
-
-
+local GameState = loadModule("src/adapters/GameState.luau")
 
 local function getSharedStore()
     local ok, globals = pcall(function() return getscriptglobals() end)
@@ -199,79 +282,6 @@ local function updateStats()
     if State.statLabels.errors then State.statLabels.errors:Set("Errors: " .. State.stats.errors) end
 end
 
-local function valueOf(name, fallback)
-    local vars = LocalPlayer:FindFirstChild("variables")
-    local obj = vars and vars:FindFirstChild(name)
-    if obj then 
-        local ok, val = pcall(function() return obj.Value end) 
-        if ok then return val end 
-    end
-    return fallback
-end
-
-local function isInMission() 
-    return valueOf("inMission", false) == true 
-end
-
-local function characterParts()
-    local character = LocalPlayer.Character
-    local humanoid = character and character:FindFirstChildOfClass("Humanoid") or nil
-    local root = character and character:FindFirstChild("HumanoidRootPart") or nil
-    return character, humanoid, root
-end
-
-local function getVehicle()
-    local _, humanoid = characterParts()
-    local seat = humanoid and humanoid.SeatPart or nil
-    if seat then
-        local candidate = seat.Parent and seat.Parent.Parent or nil
-        local vehicles = Workspace:FindFirstChild("Vehicles")
-        if candidate and candidate:IsA("Model") and vehicles and candidate:IsDescendantOf(vehicles) then
-            return candidate
-        end
-    end
-    local vehicles = Workspace:FindFirstChild("Vehicles")
-    if not vehicles then return nil end
-    for _, item in ipairs(vehicles:GetDescendants()) do
-        if item:IsA("ObjectValue") and item.Name == "Player" and item.Value == LocalPlayer then
-            return item:FindFirstAncestorOfClass("Model")
-        end
-    end
-    return nil
-end
-
-local function destinationPart()
-    local markers = Workspace:FindFirstChild("ParkingMarkers")
-    return markers and markers:FindFirstChild("destinationPart") or nil
-end
-
-local function findCustomerPrompt(part)
-    if not part then return nil end
-    local client = part:FindFirstChild("Client")
-    local promptPart = client and client:FindFirstChild("PromptPart") or nil
-    local prompt = promptPart and promptPart:FindFirstChild("CustomerPrompt") or nil
-    if prompt and prompt:IsA("ProximityPrompt") then return prompt end
-    return part:FindFirstChildWhichIsA("ProximityPrompt", true)
-end
-
-local function getVehicleSeats()
-    local character = LocalPlayer.Character
-    if not character then return 4 end
-    local humanoid = character:FindFirstChildOfClass("Humanoid")
-    if not humanoid or not humanoid.SeatPart then return 4 end
-    
-    local carModel = humanoid.SeatPart:FindFirstAncestorOfClass("Model")
-    if not carModel then return 4 end
-
-    local seats = 0
-    for _, desc in ipairs(carModel:GetDescendants()) do
-        if desc:IsA("Seat") and not desc:IsA("VehicleSeat") then
-            seats = seats + 1
-        end
-    end
-    return seats > 0 and seats or (tonumber(carModel:GetAttribute("Seats")) or 4)
-end
-
 local function getGroundedPosition(targetPos, model)
     local raycastParams = RaycastParams.new()
     raycastParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -305,7 +315,7 @@ local function customerCandidate(item, root, overrideMaxRadius)
     local destValue = item:FindFirstChild("destination")
     if not destValue or not destValue:IsA("CFrameValue") then return nil end
 
-    local prompt = findCustomerPrompt(item)
+    local prompt = GameState.findCustomerPrompt(item)
 
     local isTaken = item:GetAttribute("Taken") or item:GetAttribute("InService")
     if isTaken then return nil end
@@ -314,7 +324,7 @@ local function customerCandidate(item, root, overrideMaxRadius)
     local isCrime = (customerType == "wanted" or customerType == "Criminal")
     if not Settings.crimeAllowed and isCrime then return nil end
 
-    local availableSeats = getVehicleSeats()
+    local availableSeats = GameState.getVehicleSeats()
     local groupSize = tonumber(item:GetAttribute("GroupSize") or item:GetAttribute("Seats")) or 1
     if groupSize > availableSeats then
         if Settings.debug then 
@@ -419,13 +429,13 @@ local function enterVehicle()
     if not vehiclesFolder then return false end
     local getNearestSpot = vehiclesFolder:FindFirstChild("GetNearestSpot")
     local enterRemote = vehiclesFolder:FindFirstChild("EnterVehicleEvent")
-    local carId = valueOf("carId", nil)
+    local carId = GameState.valueOf("carId", nil)
 
     if getNearestSpot and carId then pcall(function() getNearestSpot:InvokeServer(carId) end) end
     task.wait(0.3)
     if enterRemote then pcall(function() enterRemote:InvokeServer() end) end
     task.wait(0.2)
-    return getVehicle() ~= nil
+    return GameState.getVehicle() ~= nil
 end
 
 local function fetchRoadPath(startPos, targetPos)
@@ -544,7 +554,7 @@ local function driveAlongNodes(model, targetPart)
     local lastStuckCheckPos = primary.Position
     local lastStuckCheckTime = os.clock()
 
-    while Settings.enabled and (isInMission() or State.cachedCustomer ~= nil) and currentIndex <= #waypoints do
+    while Settings.enabled and (GameState.isInMission() or State.cachedCustomer ~= nil) and currentIndex <= #waypoints do
         local dt = RunService.RenderStepped:Wait()
         local currentPos = primary.Position
         local nodePos = waypoints[currentIndex]
@@ -671,16 +681,16 @@ local function pickupCustomer(model, customer)
     local t0 = os.clock()
     repeat 
         task.wait(0.1)
-        if customer.prompt and typeof(fireproximityprompt) == "function" and not isInMission() then
+        if customer.prompt and typeof(fireproximityprompt) == "function" and not GameState.isInMission() then
             pcall(function() fireproximityprompt(customer.prompt) end)
         end
-    until isInMission() or (os.clock() - t0 > 2.2)
+    until GameState.isInMission() or (os.clock() - t0 > 2.2)
 
     State.isPickingUp = false
     State.cachedCustomer = nil
     State.lastCustomerScan = 0
 
-    if isInMission() then
+    if GameState.isInMission() then
         State.stats.pickups = State.stats.pickups + 1
         updateStats()
         Logger.log("Pickup", "Пассажир в машине!", "success")
@@ -713,11 +723,11 @@ local function finishDestination(model, destination)
             model.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
             model.PrimaryPart.AssemblyAngularVelocity = Vector3.zero
         end
-    until not destinationPart() or not Settings.enabled or not isInMission() or (os.clock() - startTime > Settings.arrivalTimeout)
+    until not GameState.destinationPart() or not Settings.enabled or not GameState.isInMission() or (os.clock() - startTime > Settings.arrivalTimeout)
 
     releaseArrivalKey()
 
-    if not isInMission() then
+    if not GameState.isInMission() then
         State.stats.deliveries = State.stats.deliveries + 1
         State.lastDeliveryTime = os.clock()
         State.cachedCustomer = nil
@@ -737,7 +747,7 @@ local function farmStep()
         return
     end
 
-    local character, humanoid, root = characterParts()
+    local character, humanoid, root = GameState.characterParts()
     if not character or not humanoid or not root then
         task.wait(0.5)
         return
@@ -749,14 +759,14 @@ local function farmStep()
         return
     end
 
-    local model = getVehicle()
+    local model = GameState.getVehicle()
     if not model then
         task.wait(0.5)
         return
     end
 
-    if isInMission() then
-        local destination = destinationPart()
+    if GameState.isInMission() then
+        local destination = GameState.destinationPart()
         if destination then
             finishDestination(model, destination)
         else
