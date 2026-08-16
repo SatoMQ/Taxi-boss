@@ -40,7 +40,7 @@ function MovementService.setDependencies(deps)
     end
     local log = Dependencies.Logger
     if log and log.log then
-        log.log("MovementInit", "MovementService успешно инициализирован", "success")
+        log.log("MovementInit", "MovementService initialized successfully", "success")
     end
 end
 
@@ -81,17 +81,15 @@ function MovementService.getGroundedPosition(targetPos, model, vehicleServiceOve
 
     raycastParams.FilterDescendantsInstances = filterList
 
-    local carY = (model and model.GetPivot and model:GetPivot().Position.Y) or targetPos.Y
-    local originY = math.max(targetPos.Y, carY) + 12
-    local rayOrigin = Vector3.new(targetPos.X, originY, targetPos.Z)
-    local result = Workspace:Raycast(rayOrigin, Vector3.new(0, -60, 0), raycastParams)
+    local rayOrigin = Vector3.new(targetPos.X, targetPos.Y + 50, targetPos.Z)
+    local result = Workspace:Raycast(rayOrigin, Vector3.new(0, -150, 0), raycastParams)
 
-    local offset = (vs and vs.getBottomOffset and vs.getBottomOffset(model)) or 2.8
+    local offset = (vs and vs.getBottomOffset and vs.getBottomOffset(model)) or 1.2
 
     if result then
         return Vector3.new(targetPos.X, result.Position.Y + offset, targetPos.Z)
     end
-    return targetPos + Vector3.new(0, offset, 0)
+    return targetPos
 end
 
 function MovementService.driveAlongNodes(model, targetPart, options)
@@ -113,7 +111,7 @@ function MovementService.driveAlongNodes(model, targetPart, options)
 
     local totalDist = (targetCF.Position - primary.Position).Magnitude
     if log then
-        log.log("Route", string.format("Маршрут построен: %d чекпоинтов | Дистанция: %.0f studs", #waypoints, totalDist), "info")
+        log.log("Route", string.format("Route generated: %d checkpoints | Distance: %.0f studs", #waypoints, totalDist), "info")
     end
 
     vs.setCollision(model, false)
@@ -140,14 +138,14 @@ function MovementService.driveAlongNodes(model, targetPart, options)
             pcall(function() options.onNavigatingChanged(false) end)
         end
         if log then
-            log.log("Movement", "Коллизии восстановлены, скорости сброшены", "info")
+            log.log("Movement", "Collisions restored, velocities reset", "info")
         end
     end
 
     local success, completed = pcall(function()
         while isEnabledFn() and canContinueFn() and currentIndex <= #waypoints do
             if not model.Parent or not primary.Parent or not targetPart.Parent then
-                if log then log.log("Movement", "Цель или модель удалены из Workspace", "warn") end
+                if log then log.log("Movement", "Target or model removed from Workspace", "warn") end
                 return false
             end
 
@@ -181,7 +179,7 @@ function MovementService.driveAlongNodes(model, targetPart, options)
                 currentIndex = currentIndex + 1
                 if currentIndex <= #waypoints and log then
                     local methodTag = passedCheckpoint and "overshoot" or "reached"
-                    log.log("RouteProgress", string.format("Чекпоинт %d/%d пройден (%s)", currentIndex - 1, #waypoints, methodTag), "info")
+                    log.log("RouteProgress", string.format("Checkpoint %d/%d passed (%s)", currentIndex - 1, #waypoints, methodTag), "info")
                 end
                 lastStuckCheckTime = os.clock()
                 lastStuckCheckPos = primary.Position
@@ -192,7 +190,7 @@ function MovementService.driveAlongNodes(model, targetPart, options)
                 local movedDist = (currentPos - lastStuckCheckPos).Magnitude
 
                 if movedDist < 2.5 and dist > 8 then
-                    if log then log.log("Vehicle", "Застревание! Построение объезда...", "warn") end
+                    if log then log.log("Vehicle", "Stuck detected! Calculating bypass...", "warn") end
 
                     primary.AssemblyLinearVelocity = Vector3.zero
                     primary.AssemblyAngularVelocity = Vector3.zero
@@ -204,7 +202,7 @@ function MovementService.driveAlongNodes(model, targetPart, options)
                     local bypassWaypoints = rs.getBypassWaypoints(primary.Position, groundedTarget, model, vs)
 
                     if bypassWaypoints and #bypassWaypoints > 1 then
-                        if log then log.log("Vehicle", "Маршрут объезда встроен в путь", "info") end
+                        if log then log.log("Vehicle", "Bypass route inserted into path", "info") end
                         local newWaypoints = {}
                         for k = 1, currentIndex - 1 do table.insert(newWaypoints, waypoints[k]) end
                         for _, wp in ipairs(bypassWaypoints) do table.insert(newWaypoints, wp.Position) end
@@ -265,7 +263,7 @@ function MovementService.driveAlongNodes(model, targetPart, options)
     end
 
     if completed and log then
-        log.log("Route", "Маршрут завершен, цель достигнута", "success")
+        log.log("Route", "Route completed, target reached", "success")
     end
 
     return completed == true
