@@ -98,6 +98,11 @@ local EMBEDDED_MODULES = {
         end
 
         function GameState.getVehicleSeats()
+            local seatAmountVar = tonumber(GameState.valueOf("seatAmount", nil))
+            if seatAmountVar and seatAmountVar > 0 then
+                return seatAmountVar
+            end
+
             local character = LocalPlayer.Character
             if not character then return 4 end
             local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -320,16 +325,20 @@ local function customerCandidate(item, root, overrideMaxRadius)
     local isTaken = item:GetAttribute("Taken") or item:GetAttribute("InService")
     if isTaken then return nil end
 
-    local customerType = tostring(item:GetAttribute("Type") or item:GetAttribute("MissionType") or "")
-    local isCrime = (customerType == "wanted" or customerType == "Criminal")
+    local missionType = tostring(item:GetAttribute("MissionType") or ""):lower()
+    local customerType = tostring(item:GetAttribute("Type") or ""):lower()
+    local isCrime = (missionType == "wanted" or customerType == "wanted" or customerType == "criminal" or customerType == "underboss" or customerType == "vandal" or customerType == "robber")
     if not Settings.crimeAllowed and isCrime then return nil end
 
     local availableSeats = GameState.getVehicleSeats()
     local groupSize = tonumber(item:GetAttribute("GroupSize") or item:GetAttribute("Seats")) or 1
     if groupSize > availableSeats then
-        if Settings.debug then 
-            Logger.log("ScanDebug", string.format("Пропущен: Группа %d чел., а мест %d", groupSize, availableSeats), "warn") 
-        end
+        return nil
+    end
+
+    local rating = tonumber(item:GetAttribute("Rating") or item:GetAttribute("Stars")) or 1.0
+    local playerRating = tonumber(GameState.valueOf("vehicleRating", 999)) or 999
+    if rating > playerRating and rating > 0 then
         return nil
     end
 
@@ -344,7 +353,6 @@ local function customerCandidate(item, root, overrideMaxRadius)
         tripDistance = (itemPos - destValue.Value.Position).Magnitude
     end
 
-    local rating = tonumber(item:GetAttribute("Rating") or item:GetAttribute("Stars")) or 1.0
     local score = pickupDistance
     local mode = Settings.customerMode or "Fastest Trip"
     
@@ -367,6 +375,7 @@ local function customerCandidate(item, root, overrideMaxRadius)
         isCrime = isCrime,
         rating = rating,
         groupSize = groupSize,
+        customerType = tostring(item:GetAttribute("Type") or "NPC"),
         distance = pickupDistance 
     }
 end
@@ -404,8 +413,11 @@ local function scanForCustomer(root)
     end
 
     if best then
-        Logger.log("Target", string.format("Найден клиент! Дистанция: %.0f studs | Рейтинг: %.1f★ | Группа: %d чел.", 
-            best.distance, best.rating, best.groupSize), "success")
+        local currentCarRating = tonumber(GameState.valueOf("vehicleRating", 0)) or 0
+        local seatsTotal = GameState.getVehicleSeats()
+        local crimeTag = best.isCrime and " 🚨[CRIME]" or ""
+        Logger.log("Target", string.format("Найден клиент [%s]%s | Дистанция: %.0f studs | Рейтинг: %.1f★ (авто: %.1f★) | Места: %d/%d", 
+            tostring(best.customerType or "NPC"):upper(), crimeTag, best.distance, best.rating, currentCarRating, best.groupSize, seatsTotal), "success")
     end
 
     State.cachedCustomer = best

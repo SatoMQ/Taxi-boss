@@ -62,6 +62,11 @@ function GameState.findCustomerPrompt(part)
 end
 
 function GameState.getVehicleSeats()
+    local seatAmountVar = tonumber(GameState.valueOf("seatAmount", nil))
+    if seatAmountVar and seatAmountVar > 0 then
+        return seatAmountVar
+    end
+
     local character = LocalPlayer.Character
     if not character then return 4 end
     local humanoid = character:FindFirstChildOfClass("Humanoid")
