@@ -1,5 +1,6 @@
 --!nocheck
 local PathfindingService = game:GetService("PathfindingService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local VectorUtil = nil
 local VehicleService = nil
@@ -39,17 +40,37 @@ local RouteService = {}
 function RouteService.fetchRoadPath(startPos, targetPos, rawFindPathFn)
     local rawNodes = {}
 
-    if not rawFindPathFn then
-        table.insert(rawNodes, targetPos)
+    local sPos = extractVector3(startPos) or startPos
+    local tPos = extractVector3(targetPos) or targetPos
+
+    local fn = rawFindPathFn
+    if not fn then
+        pcall(function()
+            local NavigationFolder = ReplicatedStorage:WaitForChild("Minimap"):WaitForChild("Navigation")
+            local lpc = NavigationFolder:FindFirstChild("LanePathClient")
+            if lpc then fn = require(lpc).FindLanePath end
+            if not fn then
+                local fp = NavigationFolder:FindFirstChild("FindPath")
+                if fp then
+                    local req = require(fp)
+                    fn = (type(req) == "table" and req.findPath) or (type(req) == "function" and req)
+                end
+            end
+        end)
+    end
+
+    if not fn then
+        table.insert(rawNodes, tPos)
         return rawNodes
     end
 
-    local ok, result = pcall(function() return rawFindPathFn(startPos, targetPos) end)
+    local ok, result = pcall(function() return fn(sPos, tPos) end)
 
     if ok and result then
         local listToParse = result
         if type(result) == "table" then
-            if type(result.path) == "table" then listToParse = result.path
+            if type(result.points) == "table" then listToParse = result.points
+            elseif type(result.path) == "table" then listToParse = result.path
             elseif type(result.waypoints) == "table" then listToParse = result.waypoints
             elseif type(result.nodes) == "table" then listToParse = result.nodes end
         end
@@ -65,12 +86,12 @@ function RouteService.fetchRoadPath(startPos, targetPos, rawFindPathFn)
     end
 
     if #rawNodes == 0 then
-        table.insert(rawNodes, targetPos)
+        table.insert(rawNodes, tPos)
         return rawNodes
     end
 
-    local distFirst = (rawNodes[1] - startPos).Magnitude
-    local distLast = (rawNodes[#rawNodes] - startPos).Magnitude
+    local distFirst = (rawNodes[1] - sPos).Magnitude
+    local distLast = (rawNodes[#rawNodes] - sPos).Magnitude
 
     local waypoints = {}
     if distLast < distFirst and #rawNodes > 1 then

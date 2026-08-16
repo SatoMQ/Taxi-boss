@@ -234,17 +234,38 @@ local EMBEDDED_MODULES = {
 
         function RouteService.fetchRoadPath(startPos, targetPos, rawFindPathFn)
             local rawNodes = {}
-            if not rawFindPathFn then
-                table.insert(rawNodes, targetPos)
+
+            local sPos = extractVector3(startPos) or startPos
+            local tPos = extractVector3(targetPos) or targetPos
+
+            local fn = rawFindPathFn
+            if not fn then
+                pcall(function()
+                    local NavigationFolder = ReplicatedStorage:WaitForChild("Minimap"):WaitForChild("Navigation")
+                    local lpc = NavigationFolder:FindFirstChild("LanePathClient")
+                    if lpc then fn = require(lpc).FindLanePath end
+                    if not fn then
+                        local fp = NavigationFolder:FindFirstChild("FindPath")
+                        if fp then
+                            local req = require(fp)
+                            fn = (type(req) == "table" and req.findPath) or (type(req) == "function" and req)
+                        end
+                    end
+                end)
+            end
+
+            if not fn then
+                table.insert(rawNodes, tPos)
                 return rawNodes
             end
 
-            local ok, result = pcall(function() return rawFindPathFn(startPos, targetPos) end)
+            local ok, result = pcall(function() return fn(sPos, tPos) end)
 
             if ok and result then
                 local listToParse = result
                 if type(result) == "table" then
-                    if type(result.path) == "table" then listToParse = result.path
+                    if type(result.points) == "table" then listToParse = result.points
+                    elseif type(result.path) == "table" then listToParse = result.path
                     elseif type(result.waypoints) == "table" then listToParse = result.waypoints
                     elseif type(result.nodes) == "table" then listToParse = result.nodes end
                 end
@@ -260,12 +281,12 @@ local EMBEDDED_MODULES = {
             end
 
             if #rawNodes == 0 then
-                table.insert(rawNodes, targetPos)
+                table.insert(rawNodes, tPos)
                 return rawNodes
             end
 
-            local distFirst = (rawNodes[1] - startPos).Magnitude
-            local distLast = (rawNodes[#rawNodes] - startPos).Magnitude
+            local distFirst = (rawNodes[1] - sPos).Magnitude
+            local distLast = (rawNodes[#rawNodes] - sPos).Magnitude
 
             local waypoints = {}
             if distLast < distFirst and #rawNodes > 1 then
@@ -582,7 +603,33 @@ local EMBEDDED_MODULES = {
             end)
         end
 
+        local function isMilitaryBaseZone(pos, customerType, establishmentId)
+            if establishmentId then
+                local estLower = tostring(establishmentId):lower()
+                if estLower:find("airforce") or estLower:find("military") or estLower:find("base") then
+                    return true
+                end
+            end
+            if customerType then
+                local cLower = tostring(customerType):lower()
+                if cLower:find("soldier") or cLower:find("colonel") then
+                    return true
+                end
+            end
+            if pos then
+                -- Military Base bounding box: X [-2050 .. -1200], Z [2150 .. 2750]
+                if pos.X >= -2050 and pos.X <= -1200 and pos.Z >= 2150 and pos.Z <= 2750 then
+                    return true
+                end
+            end
+            return false
+        end
+
         local CustomerService = {}
+
+        function CustomerService.isMilitaryBase(pos, customerType, establishmentId)
+            return isMilitaryBaseZone(pos, customerType, establishmentId)
+        end
 
         function CustomerService.setDependencies(deps)
             if type(deps) == "table" then
@@ -623,6 +670,21 @@ local EMBEDDED_MODULES = {
 
             local missionType = tostring(item:GetAttribute("MissionType") or ""):lower()
             local customerType = tostring(item:GetAttribute("Type") or ""):lower()
+            local estId = item:GetAttribute("DestinationEstablishmentId")
+            local itemPos = item.Position
+
+            -- Block Military Base (by Establishment ID "Airforce", by NPC type "Soldier", or by Coordinates)
+            if options.blockMilitaryBase ~= false then
+                if isMilitaryBaseZone(itemPos, customerType, estId) then
+                    if audit then appendLog(string.format("  ❌ REJECT [%s] - Military/Airforce base pickup blocked (est: %s)", customerType, tostring(estId))) end
+                    return nil
+                end
+                if destValue.Value and isMilitaryBaseZone(destValue.Value.Position, nil, estId) then
+                    if audit then appendLog(string.format("  ❌ REJECT [%s] - Military/Airforce base destination blocked (est: %s)", customerType, tostring(estId))) end
+                    return nil
+                end
+            end
+
             local isCrime = (missionType == "wanted" or customerType == "wanted" or customerType == "criminal" or customerType == "underboss" or customerType == "vandal" or customerType == "robber")
             if not options.crimeAllowed and isCrime then
                 if audit then appendLog(string.format("  ❌ REJECT [%s] - Crime disallowed (%s)", customerType, missionType)) end
@@ -651,7 +713,6 @@ local EMBEDDED_MODULES = {
                 return nil
             end
 
-            local itemPos = item.Position
             local pickupDistance = (itemPos - root.Position).Magnitude
             local maxRadius = options.overrideMaxRadius or options.maxSearchRadius or 3000
 
@@ -680,8 +741,8 @@ local EMBEDDED_MODULES = {
             end
 
             if audit then
-                appendLog(string.format("  ✔️ ACCEPT [%s] dist: %.0f | rating: %.1f★ | seats: %d | trip: %.0f | score(%s): %.1f",
-                    customerType, pickupDistance, rating, groupSize, tripDistance, mode, score))
+                appendLog(string.format("  ✔️ ACCEPT [%s] dist: %.0f | rating: %.1f★ | seats: %d | trip: %.0f | est: %s | score(%s): %.1f",
+                    customerType, pickupDistance, rating, groupSize, tripDistance, tostring(estId or "none"), mode, score))
             end
 
             return {
@@ -693,6 +754,7 @@ local EMBEDDED_MODULES = {
                 rating = rating,
                 groupSize = groupSize,
                 tripDistance = tripDistance,
+                establishmentId = estId,
                 customerType = tostring(item:GetAttribute("Type") or "NPC"),
                 distance = pickupDistance,
             }
@@ -724,13 +786,14 @@ local EMBEDDED_MODULES = {
             end
             local seatsTotal = (gs and gs.getVehicleSeats and gs.getVehicleSeats()) or 4
 
-            appendLog(string.format("--- SCAN START (mode: %s, maxRadius: %.0f, carRating: %.1f★, seats: %d) ---",
-                options.customerMode or "Fastest Trip", preferredRadius, currentCarRating, seatsTotal))
+            appendLog(string.format("--- SCAN START (mode: %s, maxRadius: %.0f, carRating: %.1f★, seats: %d, blockMilitary: %s) ---",
+                options.customerMode or "Fastest Trip", preferredRadius, currentCarRating, seatsTotal, tostring(options.blockMilitaryBase ~= false)))
 
             local candidateOpts = {
                 GameState = gs,
                 ignoredCustomers = options.ignoredCustomers,
                 crimeAllowed = options.crimeAllowed,
+                blockMilitaryBase = options.blockMilitaryBase ~= false,
                 customerMode = options.customerMode,
                 maxSearchRadius = preferredRadius,
                 overrideMaxRadius = preferredRadius,
@@ -764,8 +827,8 @@ local EMBEDDED_MODULES = {
             end
 
             if best then
-                appendLog(string.format("🏆 CHOSEN WINNER: [%s] dist: %.0f studs | rating: %.1f★ | seats: %d | trip: %.0f studs | score: %.1f",
-                    tostring(best.customerType):upper(), best.distance, best.rating, best.groupSize, best.tripDistance or 0, best.score))
+                appendLog(string.format("🏆 CHOSEN WINNER: [%s] dist: %.0f studs | rating: %.1f★ | seats: %d | trip: %.0f studs | est: %s | score: %.1f",
+                    tostring(best.customerType):upper(), best.distance, best.rating, best.groupSize, best.tripDistance or 0, tostring(best.establishmentId or "none"), best.score))
                 if log then
                     local crimeTag = best.isCrime and " 🚨[CRIME]" or ""
                     log.log("Target", string.format("Найден клиент [%s]%s | Дистанция: %.0f studs | Рейтинг: %.1f★ (авто: %.1f★) | Места: %d/%d",
@@ -786,7 +849,8 @@ local EMBEDDED_MODULES = {
                 local ignoredMap = state.ignoredCustomers or {}
                 local isIgnored = ignoredMap[part] and (os.clock() - ignoredMap[part] < 15)
                 local isTaken = part:GetAttribute("Taken") or part:GetAttribute("InService")
-                if not isIgnored and not isTaken then
+                local isMilitary = (settings.blockMilitaryBase ~= false) and isMilitaryBaseZone(part.Position, part:GetAttribute("Type"), part:GetAttribute("DestinationEstablishmentId"))
+                if not isIgnored and not isTaken and not isMilitary then
                     return cached
                 end
                 state.cachedCustomer = nil
@@ -801,6 +865,7 @@ local EMBEDDED_MODULES = {
                 Logger = options.Logger or Dependencies.Logger,
                 ignoredCustomers = state.ignoredCustomers,
                 crimeAllowed = settings.crimeAllowed,
+                blockMilitaryBase = settings.blockMilitaryBase ~= false,
                 customerMode = settings.customerMode,
                 maxSearchRadius = settings.maxSearchRadius,
                 autoExpandRadius = settings.autoExpandRadius,
@@ -933,20 +998,23 @@ local PathfindingService = game:GetService("PathfindingService")
 local LocalPlayer = Players.LocalPlayer
 
 local NavigationFolder = ReplicatedStorage:WaitForChild("Minimap"):WaitForChild("Navigation")
+local LanePathClientModule = NavigationFolder:FindFirstChild("LanePathClient")
+local LanePathClient = LanePathClientModule and require(LanePathClientModule)
 local FindPathModule = NavigationFolder:WaitForChild("FindPath")
 local FindPathTable = require(FindPathModule)
 
 local rawFindPath = nil
-if type(FindPathTable) == "table" and type(FindPathTable.findPath) == "function" then
+if LanePathClient and type(LanePathClient.FindLanePath) == "function" then
+    rawFindPath = LanePathClient.FindLanePath
+    Logger.log("NavInit", "LanePathClient.FindLanePath успешно подключен", "success")
+elseif type(FindPathTable) == "table" and type(FindPathTable.findPath) == "function" then
     rawFindPath = FindPathTable.findPath
+    Logger.log("NavInit", "FindPathTable.findPath успешно подключен (fallback)", "success")
 elseif type(FindPathTable) == "function" then
     rawFindPath = FindPathTable
-end
-
-if rawFindPath then
-    Logger.log("NavInit", "FindPathTable.findPath успешно подключен", "success")
+    Logger.log("NavInit", "FindPathTable успешно подключен (fallback)", "success")
 else
-    Logger.log("NavInit", "FindPathTable НЕ найден, будет fallback [targetPos]", "warn")
+    Logger.log("NavInit", "Навигация НЕ найдена, будет fallback [targetPos]", "warn")
 end
 
 local State = {
@@ -970,6 +1038,7 @@ local Settings = {
     enabled = false,
     autoEnter = true,
     crimeAllowed = false,
+    blockMilitaryBase = true,
     customerMode = "Fastest Trip",
     speedMode = "Balanced (55% Max)",
     pickupDelay = 0.3,
@@ -1232,6 +1301,17 @@ FarmTab:CreateToggle({
     Flag = "CrimeAllowed",
     Callback = function(value)
         Settings.crimeAllowed = value
+        State.cachedCustomer = nil
+        State.lastCustomerScan = 0
+    end,
+})
+
+FarmTab:CreateToggle({
+    Name = "Block Military Base (Anti-Cheat)",
+    CurrentValue = true,
+    Flag = "BlockMilitaryBase",
+    Callback = function(value)
+        Settings.blockMilitaryBase = value
         State.cachedCustomer = nil
         State.lastCustomerScan = 0
     end,

@@ -35,7 +35,33 @@ local function appendLog(text)
     end)
 end
 
+local function isMilitaryBaseZone(pos, customerType, establishmentId)
+    if establishmentId then
+        local estLower = tostring(establishmentId):lower()
+        if estLower:find("airforce") or estLower:find("military") or estLower:find("base") then
+            return true
+        end
+    end
+    if customerType then
+        local cLower = tostring(customerType):lower()
+        if cLower:find("soldier") or cLower:find("colonel") then
+            return true
+        end
+    end
+    if pos then
+        -- Military Base bounding box: X [-2050 .. -1200], Z [2150 .. 2750]
+        if pos.X >= -2050 and pos.X <= -1200 and pos.Z >= 2150 and pos.Z <= 2750 then
+            return true
+        end
+    end
+    return false
+end
+
 local CustomerService = {}
+
+function CustomerService.isMilitaryBase(pos, customerType, establishmentId)
+    return isMilitaryBaseZone(pos, customerType, establishmentId)
+end
 
 function CustomerService.setDependencies(deps)
     if type(deps) == "table" then
@@ -76,6 +102,21 @@ function CustomerService.evaluateCandidate(item, root, options)
 
     local missionType = tostring(item:GetAttribute("MissionType") or ""):lower()
     local customerType = tostring(item:GetAttribute("Type") or ""):lower()
+    local estId = item:GetAttribute("DestinationEstablishmentId")
+    local itemPos = item.Position
+
+    -- Block Military Base (by Establishment ID "Airforce", by NPC type "Soldier", or by Coordinates)
+    if options.blockMilitaryBase ~= false then
+        if isMilitaryBaseZone(itemPos, customerType, estId) then
+            if audit then appendLog(string.format("  ❌ REJECT [%s] - Military/Airforce base pickup blocked (est: %s)", customerType, tostring(estId))) end
+            return nil
+        end
+        if destValue.Value and isMilitaryBaseZone(destValue.Value.Position, nil, estId) then
+            if audit then appendLog(string.format("  ❌ REJECT [%s] - Military/Airforce base destination blocked (est: %s)", customerType, tostring(estId))) end
+            return nil
+        end
+    end
+
     local isCrime = (missionType == "wanted" or customerType == "wanted" or customerType == "criminal" or customerType == "underboss" or customerType == "vandal" or customerType == "robber")
     if not options.crimeAllowed and isCrime then
         if audit then appendLog(string.format("  ❌ REJECT [%s] - Crime disallowed (%s)", customerType, missionType)) end
@@ -104,7 +145,6 @@ function CustomerService.evaluateCandidate(item, root, options)
         return nil
     end
 
-    local itemPos = item.Position
     local pickupDistance = (itemPos - root.Position).Magnitude
     local maxRadius = options.overrideMaxRadius or options.maxSearchRadius or 3000
 
@@ -133,8 +173,8 @@ function CustomerService.evaluateCandidate(item, root, options)
     end
 
     if audit then
-        appendLog(string.format("  ✔️ ACCEPT [%s] dist: %.0f | rating: %.1f★ | seats: %d | trip: %.0f | score(%s): %.1f",
-            customerType, pickupDistance, rating, groupSize, tripDistance, mode, score))
+        appendLog(string.format("  ✔️ ACCEPT [%s] dist: %.0f | rating: %.1f★ | seats: %d | trip: %.0f | est: %s | score(%s): %.1f",
+            customerType, pickupDistance, rating, groupSize, tripDistance, tostring(estId or "none"), mode, score))
     end
 
     return {
@@ -146,6 +186,7 @@ function CustomerService.evaluateCandidate(item, root, options)
         rating = rating,
         groupSize = groupSize,
         tripDistance = tripDistance,
+        establishmentId = estId,
         customerType = tostring(item:GetAttribute("Type") or "NPC"),
         distance = pickupDistance,
     }
@@ -177,13 +218,14 @@ function CustomerService.scanForCustomer(root, options)
     end
     local seatsTotal = (gs and gs.getVehicleSeats and gs.getVehicleSeats()) or 4
 
-    appendLog(string.format("--- SCAN START (mode: %s, maxRadius: %.0f, carRating: %.1f★, seats: %d) ---",
-        options.customerMode or "Fastest Trip", preferredRadius, currentCarRating, seatsTotal))
+    appendLog(string.format("--- SCAN START (mode: %s, maxRadius: %.0f, carRating: %.1f★, seats: %d, blockMilitary: %s) ---",
+        options.customerMode or "Fastest Trip", preferredRadius, currentCarRating, seatsTotal, tostring(options.blockMilitaryBase ~= false)))
 
     local candidateOpts = {
         GameState = gs,
         ignoredCustomers = options.ignoredCustomers,
         crimeAllowed = options.crimeAllowed,
+        blockMilitaryBase = options.blockMilitaryBase ~= false,
         customerMode = options.customerMode,
         maxSearchRadius = preferredRadius,
         overrideMaxRadius = preferredRadius,
@@ -217,8 +259,8 @@ function CustomerService.scanForCustomer(root, options)
     end
 
     if best then
-        appendLog(string.format("🏆 CHOSEN WINNER: [%s] dist: %.0f studs | rating: %.1f★ | seats: %d | trip: %.0f studs | score: %.1f",
-            tostring(best.customerType):upper(), best.distance, best.rating, best.groupSize, best.tripDistance or 0, best.score))
+        appendLog(string.format("🏆 CHOSEN WINNER: [%s] dist: %.0f studs | rating: %.1f★ | seats: %d | trip: %.0f studs | est: %s | score: %.1f",
+            tostring(best.customerType):upper(), best.distance, best.rating, best.groupSize, best.tripDistance or 0, tostring(best.establishmentId or "none"), best.score))
         if log then
             local crimeTag = best.isCrime and " 🚨[CRIME]" or ""
             log.log("Target", string.format("Найден клиент [%s]%s | Дистанция: %.0f studs | Рейтинг: %.1f★ (авто: %.1f★) | Места: %d/%d",
@@ -239,7 +281,8 @@ function CustomerService.getCustomer(root, state, settings, options)
         local ignoredMap = state.ignoredCustomers or {}
         local isIgnored = ignoredMap[part] and (os.clock() - ignoredMap[part] < 15)
         local isTaken = part:GetAttribute("Taken") or part:GetAttribute("InService")
-        if not isIgnored and not isTaken then
+        local isMilitary = (settings.blockMilitaryBase ~= false) and isMilitaryBaseZone(part.Position, part:GetAttribute("Type"), part:GetAttribute("DestinationEstablishmentId"))
+        if not isIgnored and not isTaken and not isMilitary then
             return cached
         end
         state.cachedCustomer = nil
@@ -254,6 +297,7 @@ function CustomerService.getCustomer(root, state, settings, options)
         Logger = options.Logger or Dependencies.Logger,
         ignoredCustomers = state.ignoredCustomers,
         crimeAllowed = settings.crimeAllowed,
+        blockMilitaryBase = settings.blockMilitaryBase ~= false,
         customerMode = settings.customerMode,
         maxSearchRadius = settings.maxSearchRadius,
         autoExpandRadius = settings.autoExpandRadius,
