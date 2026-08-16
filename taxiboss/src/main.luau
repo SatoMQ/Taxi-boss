@@ -357,8 +357,12 @@ end
 local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
 
 -- Initializing Main Hub
-local function initMainHub()
-    local Window = Rayfield:CreateWindow({
+local function initMainHub(rf)
+    local lib = rf or Rayfield
+    State.running = true
+    SharedStore[SCRIPT_KEY] = State
+
+    local Window = lib:CreateWindow({
         Name = "Taxi Boss | Hybrid Farm",
         LoadingTitle = "Taxi Boss Hub",
         LoadingSubtitle = "by Sato",
@@ -484,7 +488,7 @@ local isAuthed, savedKey = KeyService.checkSavedKey()
 
 if isAuthed then
     Logger.log("KeySystem", "Key verified from storage!", "success")
-    initMainHub()
+    initMainHub(Rayfield)
 else
     local KeyWindow = Rayfield:CreateWindow({
         Name = "Taxi Boss | Key Verification",
@@ -505,7 +509,6 @@ else
                 Title = "Key System",
                 Content = "Work.ink key link copied to clipboard!",
                 Duration = 6,
-                Image = 4483362458,
             })
         end
     end)
@@ -525,14 +528,12 @@ else
                     Title = "Key System",
                     Content = "Link successfully copied to clipboard!",
                     Duration = 4,
-                    Image = 4483362458,
                 })
             else
                 safeNotify(Rayfield, {
                     Title = "Connection Error",
                     Content = tostring(link),
                     Duration = 4,
-                    Image = 4483362458,
                 })
             end
         end,
@@ -573,19 +574,36 @@ else
                 safeNotify(Rayfield, {
                     Title = "Success!",
                     Content = "Token verified! Launching Taxi Boss Hub...",
-                    Duration = 3,
-                    Image = 4483362458,
+                    Duration = 2,
                 })
-                task.wait(1)
-                fullyDestroy()
-                task.wait(0.2)
-                initMainHub()
+                
+                task.delay(0.4, function()
+                    pcall(function()
+                        if Rayfield and type(Rayfield.Destroy) == "function" then
+                            Rayfield:Destroy()
+                        end
+                    end)
+                    local CoreGui = game:GetService("CoreGui")
+                    local hui = (typeof(gethui) == "function" and gethui()) or CoreGui
+                    local PlayerGui = game:GetService("Players").LocalPlayer:FindFirstChild("PlayerGui")
+                    for _, container in ipairs({ hui, CoreGui, PlayerGui }) do
+                        if container then
+                            for _, obj in ipairs(container:GetChildren()) do
+                                if obj:IsA("ScreenGui") and (obj.Name:find("Rayfield") or obj.Name:lower():find("rayfield") or obj:FindFirstChild("Main")) then
+                                    pcall(function() obj:Destroy() end)
+                                end
+                            end
+                        end
+                    end
+                    task.wait(0.2)
+                    local FreshRayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+                    initMainHub(FreshRayfield)
+                end)
             else
                 safeNotify(Rayfield, {
                     Title = "Invalid Token",
                     Content = "Token is invalid or expired. Please try again.",
                     Duration = 4,
-                    Image = 4483362458,
                 })
             end
         end,

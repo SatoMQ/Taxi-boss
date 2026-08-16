@@ -23,36 +23,36 @@ local function _0xdec(_b, _k)
 end
 
 local EMBEDDED_MODULES = {
-    [_0xdec({31,1,25,174,253,251,255,241,215,132,254,214,167,160,171,167,242,143,159,144,141},108)] = function()
+    [_0xdec({85,95,87,20,55,61,57,59,45,74,32,28,29,230,237,253,184,241,209,202,199},38)] = function()
     local Logger = {
         enabled = false 
     }
     function Logger.log(tag, message, level)
         if not Logger.enabled then return end
-        local tagText = tostring(tag or _0xdec({151,178,161,173,133,138},196))
-        local levelName = tostring(level or _0xdec({204,194,213,213},165))
+        local tagText = tostring(tag or _0xdec({224,195,178,188,170,187},179))
+        local levelName = tostring(level or _0xdec({250,244,199,199},147))
         local icons = {
-            info = _0xdec({76,49,5,44,114,94},174),
-            success = _0xdec({86,39,71},180),
-            warn = _0xdec({87,38,99,37,105,87},181),
-            error = _0xdec({212,160,200},54)
+            info = _0xdec({136,245,193,144,62,2},106),
+            success = _0xdec({252,185,169},30),
+            warn = _0xdec({213,164,229,163,235,213},55),
+            error = _0xdec({142,238,246},108)
         }
-        local icon = icons[levelName] or _0xdec({181,218,220,131,203,245},87)
-        print(string.format(_0xdec({225,228,187,146,246,248,151,203,215,138},186), tagText, icon, tostring(message)))
+        local icon = icons[levelName] or _0xdec({125,34,20,91,3,77},159)
+        print(string.format(_0xdec({62,73,0,39,161,173,252,182,184,215},101), tagText, icon, tostring(message)))
     end
     return Logger
     end,
-    [_0xdec({246,254,240,181,212,220,198,218,206,235,157,183,186,148,136,156,160,136,106,102,63,116,106,71,88},133)] = function()
+    [_0xdec({102,110,64,5,68,76,86,42,62,123,13,7,10,4,24,12,208,248,250,246,143,196,218,215,200},21)] = function()
     local VectorUtil = {}
     function VectorUtil.extractVector3(item)
-        if typeof(item) == _0xdec({252,212,219,203,169,191,231},170) then return item end
-        if typeof(item) == _0xdec({11,9,36,60,9,14},72) then return item.Position end
-        if typeof(item) == _0xdec({160,158,132,138,100,98,112,127},233) and item:IsA(_0xdec({34,6,29,16,44,226,248,229},96)) then return item.Position end
-        if typeof(item) == _0xdec({150,136,146,155,155},226) then
+        if typeof(item) == _0xdec({141,135,138,132,152,140,54},219) then return item end
+        if typeof(item) == _0xdec({115,113,76,36,33,54},48) then return item.Position end
+        if typeof(item) == _0xdec({42,4,2,12,30,232,238,241},99) and item:IsA(_0xdec({89,67,90,85,103,95,55,56},27)) then return item.Position end
+        if typeof(item) == _0xdec({245,233,237,250,248},129) then
             local px = item.x or item.X
             local pz = item.y or item.Y 
             local py = item.z or item.Z 
-            if type(px) == _0xdec({81,51,32,54,62,16},63) and type(py) == _0xdec({134,154,155,159,97,121},232) and type(pz) == _0xdec({161,163,176,134,142,128},207) then
+            if type(px) == _0xdec({72,88,89,89,39,59},38) and type(py) == _0xdec({217,203,168,174,182,168},183) and type(pz) == _0xdec({132,132,149,157,99,127},234) then
                 return Vector3.new(px, py, pz)
             end
         end
@@ -60,13 +60,13 @@ local EMBEDDED_MODULES = {
     end
     return VectorUtil
     end,
-    [_0xdec({79,49,41,126,57,59,7,29,0,30,240,250,191,208,255,200,201,224,206,160,188,170,248,177,145,138,135},60)] = function()
-    local Players = game:GetService(_0xdec({238,169,173,170,191,147,155},190))
-    local Workspace = game:GetService(_0xdec({196,245,211,195,220,198,220,167,174},147))
+    [_0xdec({192,200,162,231,174,178,188,148,159,151,139,115,40,73,116,113,70,121,69,89,75,35,99,56,46,3,28},179)] = function()
+    local Players = game:GetService(_0xdec({110,41,45,42,63,19,27},62))
+    local Workspace = game:GetService(_0xdec({248,217,207,175,184,162,184,131,130},175))
     local LocalPlayer = Players.LocalPlayer
     local GameState = {}
     function GameState.valueOf(name, fallback)
-        local vars = LocalPlayer:FindFirstChild(_0xdec({167,185,173,143,140,150,151,103,122},209))
+        local vars = LocalPlayer:FindFirstChild(_0xdec({3,29,241,227,240,250,243,195,222},117))
         local obj = vars and vars:FindFirstChild(name)
         if obj then 
             local ok, val = pcall(function() return obj.Value end) 
@@ -75,12 +75,12 @@ local EMBEDDED_MODULES = {
         return fallback
     end
     function GameState.isInMission()
-        return GameState.valueOf(_0xdec({60,50,46,3,2,11,22,233,227},85), false) == true
+        return GameState.valueOf(_0xdec({128,158,186,151,118,127,122,117,79},233), false) == true
     end
     function GameState.characterParts()
         local character = LocalPlayer.Character
-        local humanoid = character and character:FindFirstChildOfClass(_0xdec({230,192,209,162,164,190,177,187},174)) or nil
-        local root = character and character:FindFirstChild(_0xdec({216,226,243,196,194,220,211,165,154,160,185,169,180,138,128,141},144)) or nil
+        local humanoid = character and character:FindFirstChildOfClass(_0xdec({160,154,155,156,106,100,123,125},232)) or nil
+        local root = character and character:FindFirstChild(_0xdec({2,36,53,62,8,2,29,31,208,230,255,227,206,196,222,199},74)) or nil
         return character, humanoid, root
     end
     function GameState.getVehicle()
@@ -88,65 +88,65 @@ local EMBEDDED_MODULES = {
         local seat = humanoid and humanoid.SeatPart or nil
         if seat then
             local candidate = seat.Parent and seat.Parent.Parent or nil
-            local vehicles = Workspace:FindFirstChild(_0xdec({247,205,199,223,222,168,174,161},161))
-            if candidate and candidate:IsA(_0xdec({131,186,184,134,134},206)) and vehicles and candidate:IsDescendantOf(vehicles) then
+            local vehicles = Workspace:FindFirstChild(_0xdec({222,234,254,244,199,199,215,202},136))
+            if candidate and candidate:IsA(_0xdec({123,82,32,46,62},54)) and vehicles and candidate:IsDescendantOf(vehicles) then
                 return candidate
             end
         end
-        local vehicles = Workspace:FindFirstChild(_0xdec({91,113,115,75,74,92,82,77},13))
+        local vehicles = Workspace:FindFirstChild(_0xdec({71,125,119,79,78,88,94,49},17))
         if not vehicles then return nil end
         for _, item in ipairs(vehicles:GetDescendants()) do
-            if item:IsA(_0xdec({172,136,155,157,156,114,91,117,119,87,76},227)) and item.Name == _0xdec({125,88,90,59,44,34},45) and item.Value == LocalPlayer then
-                return item:FindFirstAncestorOfClass(_0xdec({56,19,231,239,253},117))
+            if item:IsA(_0xdec({169,143,158,158,97,125,70,118,114,80,73},230)) and item.Name == _0xdec({23,34,52,37,6,24},71) and item.Value == LocalPlayer then
+                return item:FindFirstAncestorOfClass(_0xdec({104,67,87,95,45},37))
             end
         end
         return nil
     end
     function GameState.destinationPart()
-        local markers = Workspace:FindFirstChild(_0xdec({219,243,235,203,206,192,210,241,162,184,186,189,173,149},139))
-        return markers and markers:FindFirstChild(_0xdec({104,118,105,85,65,65,87,73,45,36,60,9,1,21,26},12)) or nil
+        local markers = Workspace:FindFirstChild(_0xdec({3,59,19,3,6,24,26,201,234,224,242,197,213,221},83))
+        return markers and markers:FindFirstChild(_0xdec({42,48,47,23,3,31,25,11,239,226,250,203,195,219,196},78)) or nil
     end
     function GameState.findCustomerPrompt(part)
         if not part then return nil end
-        local client = part:FindFirstChild(_0xdec({153,141,129,138,152,137},218))
-        local promptPart = client and client:FindFirstChild(_0xdec({252,193,213,172,184,187,134,188,150,159},172)) or nil
-        local prompt = promptPart and promptPart:FindFirstChild(_0xdec({41,4,11,11,233,224,241,233,242,219,223,218,206,177},106)) or nil
-        if prompt and prompt:IsA(_0xdec({146,187,191,175,183,136,133,135,131,81,122,96,123,109,80},194)) then return prompt end
-        return part:FindFirstChildWhichIsA(_0xdec({36,9,237,241,249,250,247,209,213,227,200,174,165,191,162},116), true)
+        local client = part:FindFirstChild(_0xdec({72,126,112,69,73,90},11))
+        local promptPart = client and client:FindFirstChild(_0xdec({190,135,147,110,122,101,72,126,84,89},238)) or nil
+        local prompt = promptPart and promptPart:FindFirstChild(_0xdec({241,204,179,179,161,184,185,145,186,131,151,146,118,121},178)) or nil
+        if prompt and prompt:IsA(_0xdec({117,94,92,66,40,37,38,34,36,52,25,29,20,240,243},37)) then return prompt end
+        return part:FindFirstChildWhichIsA(_0xdec({232,205,169,181,189,182,139,157,137,167,140,106,97,99,110},184), true)
     end
     function GameState.getVehicleSeats()
-        local seatAmountVar = tonumber(GameState.valueOf(_0xdec({209,204,209,195,255,168,163,166,180,149},162), nil))
+        local seatAmountVar = tonumber(GameState.valueOf(_0xdec({206,161,170,166,152,141,136,155,155,136},189), nil))
         if seatAmountVar and seatAmountVar > 0 then
             return seatAmountVar
         end
         local character = LocalPlayer.Character
         if not character then return 4 end
-        local humanoid = character:FindFirstChildOfClass(_0xdec({94,104,73,74,92,86,41,35},22))
+        local humanoid = character:FindFirstChildOfClass(_0xdec({130,164,181,190,136,130,157,159},202))
         if not humanoid or not humanoid.SeatPart then return 4 end
-        local carModel = humanoid.SeatPart:FindFirstAncestorOfClass(_0xdec({193,252,254,196,196},140))
+        local carModel = humanoid.SeatPart:FindFirstAncestorOfClass(_0xdec({7,62,60,58,10},74))
         if not carModel then return 4 end
         local seats = 0
         for _, desc in ipairs(carModel:GetDescendants()) do
-            if desc:IsA(_0xdec({146,173,174,162},193)) and not desc:IsA(_0xdec({64,120,76,66,81,85,37,20,43,52,40},22)) then
+            if desc:IsA(_0xdec({135,190,131,157},212)) and not desc:IsA(_0xdec({122,86,82,40,43,35,51,14,1,10,6},44)) then
                 seats = seats + 1
             end
         end
-        return seats > 0 and seats or (tonumber(carModel:GetAttribute(_0xdec({220,243,252,208,216},143))) or 4)
+        return seats > 0 and seats or (tonumber(carModel:GetAttribute(_0xdec({101,88,37,63,33},54))) or 4)
     end
     return GameState
     end,
-    [_0xdec({243,245,237,186,253,199,203,193,204,218,180,190,251,137,141,156,132,146,173,96,126,101,115,66,77,1,90,72,37,62},128)] = function()
-    local PathfindingService = game:GetService(_0xdec({2,56,20,15,8,28,18,231,227,255,255,204,195,223,194,210,161,172},82))
-    local ReplicatedStorage = game:GetService(_0xdec({119,73,67,86,40,43,46,34,56,0,56,6,22,242,230,233,240},37))
+    [_0xdec({153,131,155,208,103,105,117,107,86,76,66,68,17,23,35,38,46,4,59,10,4,11,237,232,247,183,204,210,207,192},234)] = function()
+    local PathfindingService = game:GetService(_0xdec({156,178,174,137,142,134,152,153,109,101,117,74,69,85,88,92,95,38},204))
+    local ReplicatedStorage = game:GetService(_0xdec({29,51,45,8,2,17,24,244,226,234,198,232,204,216,208,223,218},79))
     local VectorUtil = nil
     local VehicleService = nil
     pcall(function()
-        if typeof(script) == _0xdec({160,158,132,138,100,98,112,127},233) and script.Parent then
-            local utils = script.Parent.Parent:FindFirstChild(_0xdec({150,158,152,148,140},227))
-            local vu = utils and utils:FindFirstChild(_0xdec({241,203,214,200,172,184,132,172,182,138},167))
-            if vu and vu:IsA(_0xdec({211,202,200,198,214,164,155,172,164,180,148,159},158)) then VectorUtil = require(vu) end
+        if typeof(script) == _0xdec({162,156,138,116,102,96,118,121},235) and script.Parent then
+            local utils = script.Parent.Parent:FindFirstChild(_0xdec({12,244,238,226,230},121))
+            local vu = utils and utils:FindFirstChild(_0xdec({110,90,37,57,59,41,55,29,25,27},56))
+            if vu and vu:IsA(_0xdec({251,210,160,190,190,188,179,132,156,156,140,119},182)) then VectorUtil = require(vu) end
             local vs = script.Parent:FindFirstChild(_0xdec({36,28,232,238,237,249,249,240,207,195,206,214,165,168},114))
-            if vs and vs:IsA(_0xdec({158,181,133,157,131,147,174,103,121,123,105,84},211)) then VehicleService = require(vs) end
+            if vs and vs:IsA(_0xdec({227,218,216,182,166,180,139,188,148,132,132,143},174)) then VehicleService = require(vs) end
         end
     end)
     local function extractVector3(item)
@@ -154,14 +154,14 @@ local EMBEDDED_MODULES = {
             local res = VectorUtil.extractVector3(item)
             if res then return res end
         end
-        if typeof(item) == _0xdec({125,87,90,52,40,60,102},43) then return item end
-        if typeof(item) == _0xdec({33,47,2,22,19,224},98) then return item.Position end
-        if typeof(item) == _0xdec({194,252,234,212,198,192,214,217},139) and item:IsA(_0xdec({89,67,90,85,103,95,55,56},27)) then return item.Position end
-        if typeof(item) == _0xdec({159,147,155,108,98},235) then
+        if typeof(item) == _0xdec({121,83,94,48,36,32,106},47) then return item end
+        if typeof(item) == _0xdec({194,206,253,247,240,193},129) then return item.Position end
+        if typeof(item) == _0xdec({24,54,44,18,12,26,24,231},81) and item:IsA(_0xdec({242,214,205,160,156,178,168,149},176)) then return item.Position end
+        if typeof(item) == _0xdec({188,174,180,177,129},200) then
             local px = item.x or item.X
             local pz = item.y or item.Y
             local py = item.z or item.Z
-            if type(px) == _0xdec({204,220,221,213,219,183},162) and type(py) == _0xdec({21,247,228,242,242,236},123) and type(pz) == _0xdec({52,20,5,13,19,15},90) then
+            if type(px) == _0xdec({167,165,186,188,128,158},201) and type(py) == _0xdec({182,170,139,143,145,137},216) and type(pz) == _0xdec({79,93,66,84,88,54},33) then
                 return Vector3.new(px, py, pz)
             end
         end
@@ -175,14 +175,14 @@ local EMBEDDED_MODULES = {
         local fn = rawFindPathFn
         if not fn then
             pcall(function()
-                local NavigationFolder = ReplicatedStorage:WaitForChild(_0xdec({207,224,254,254,243,196,220},130)):WaitForChild(_0xdec({51,229,253,251,254,193,211,199,218,210},125))
-                local lpc = NavigationFolder:FindFirstChild(_0xdec({2,52,50,6,58,16,12,23,197,225,253,254,204,221},78))
+                local NavigationFolder = ReplicatedStorage:WaitForChild(_0xdec({147,140,130,154,151,96,120},222)):WaitForChild(_0xdec({51,229,253,251,254,193,211,199,218,210},125))
+                local lpc = NavigationFolder:FindFirstChild(_0xdec({226,212,210,166,154,176,172,183,165,129,157,158,108,125},174))
                 if lpc then fn = require(lpc).FindLanePath end
                 if not fn then
-                    local fp = NavigationFolder:FindFirstChild(_0xdec({139,189,181,134,185,145,131,150},205))
+                    local fp = NavigationFolder:FindFirstChild(_0xdec({161,135,155,152,83,107,101,112},231))
                     if fp then
                         local req = require(fp)
-                        fn = (type(req) == _0xdec({177,173,177,182,132},197) and req.findPath) or (type(req) == _0xdec({33,59,59,63,23,3,30,22},71) and req)
+                        fn = (type(req) == _0xdec({122,116,126,79,79},14) and req.findPath) or (type(req) == _0xdec({81,75,43,47,39,51,14,6},55) and req)
                     end
                 end
             end)
@@ -194,15 +194,15 @@ local EMBEDDED_MODULES = {
         local ok, result = pcall(function() return fn(sPos, tPos) end)
         if ok and result then
             local listToParse = result
-            if type(result) == _0xdec({53,41,45,58,56},65) then
-                if type(result.points) == _0xdec({220,206,212,209,161},168) then listToParse = result.points
-                elseif type(result.path) == _0xdec({103,123,67,68,74},19) then listToParse = result.path
-                elseif type(result.waypoints) == _0xdec({253,241,245,242,192},137) then listToParse = result.waypoints
-                elseif type(result.nodes) == _0xdec({45,1,5,2,16},89) then listToParse = result.nodes end
+            if type(result) == _0xdec({218,212,222,175,175},174) then
+                if type(result.points) == _0xdec({199,219,163,164,170},179) then listToParse = result.points
+                elseif type(result.path) == _0xdec({147,143,151,144,102},231) then listToParse = result.path
+                elseif type(result.waypoints) == _0xdec({97,125,65,70,84},21) then listToParse = result.waypoints
+                elseif type(result.nodes) == _0xdec({43,7,15,24,30},95) then listToParse = result.nodes end
             end
-            if type(listToParse) == _0xdec({144,138,144,149,101},228) then
+            if type(listToParse) == _0xdec({41,5,9,30,28},93) then
                 for k, node in pairs(listToParse) do
-                    if type(k) == _0xdec({137,155,152,158,102,120},231) then
+                    if type(k) == _0xdec({169,187,184,190,134,152},199) then
                         local pos = extractVector3(node)
                         if pos then table.insert(rawNodes, pos) end
                     end
@@ -246,14 +246,14 @@ local EMBEDDED_MODULES = {
     end
     return RouteService
     end,
-    [_0xdec({150,158,144,213,96,108,110,102,105,65,89,65,22,22,34,38,60,63,15,15,34,29,13,240,228,247,254,140,197,197,214,203},229)] = function()
-    local Players = game:GetService(_0xdec({14,9,13,10,31,243,251},94))
-    local ReplicatedStorage = game:GetService(_0xdec({1,63,17,4,6,21,28,240,238,246,202,212,200,220,212,219,166},83))
+    [_0xdec({39,41,1,70,17,19,31,245,248,246,232,210,135,249,211,213,173,168,190,188,179,130,156,131,149,96,111,63,116,106,71,88},84)] = function()
+    local Players = game:GetService(_0xdec({8,51,7,20,17,9,241},88))
+    local ReplicatedStorage = game:GetService(_0xdec({23,41,35,54,8,11,14,2,24,224,216,230,246,210,198,201,208},69))
     local GameState = nil
     pcall(function()
-        if typeof(script) == _0xdec({253,213,177,189,177,185,189,128},180) and script.Parent then
-            local gs = script.Parent:FindFirstChild(_0xdec({41,20,17,230,217,229,249,235,195},110))
-            if gs and gs:IsA(_0xdec({81,76,78,68,84,90,21,46,38,50,18,29},28)) then
+        if typeof(script) == _0xdec({16,14,20,26,20,18,224,239},89) and script.Parent then
+            local gs = script.Parent:FindFirstChild(_0xdec({204,243,244,197,244,218,212,200,166},139))
+            if gs and gs:IsA(_0xdec({96,91,95,55,37,53,4,61,23,5,3,14},45)) then
                 GameState = require(gs)
             end
         end
@@ -261,7 +261,7 @@ local EMBEDDED_MODULES = {
     local VehicleService = {}
     function VehicleService.getPrimaryPart(model)
         if not model then return nil end
-        return model.PrimaryPart or model:FindFirstChildWhichIsA(_0xdec({160,136,131,146,174,100,126,103},226))
+        return model.PrimaryPart or model:FindFirstChildWhichIsA(_0xdec({117,95,54,41,3,59,19,28},55))
     end
     function VehicleService.getBottomOffset(model)
         if not model then return 1.2 end
@@ -269,7 +269,7 @@ local EMBEDDED_MODULES = {
         if not primary then return 1.2 end
         local lowestY = math.huge
         for _, p in ipairs(model:GetDescendants()) do
-            if p:IsA(_0xdec({152,128,155,138,166,156,118,127},218)) then
+            if p:IsA(_0xdec({126,34,57,52,8,62,20,25},60)) then
                 local bottom = p.Position.Y - (p.Size.Y / 2)
                 if bottom < lowestY then lowestY = bottom end
             end
@@ -291,18 +291,18 @@ local EMBEDDED_MODULES = {
     function VehicleService.getEffectiveSpeed(model, mode, customLimit)
         local carMaxSpeed = 351
         if model then
-            carMaxSpeed = tonumber(model:GetAttribute(_0xdec({217,218,186,154,160,178,187,129},180)) or model:GetAttribute(_0xdec({255,216,184,148,190,176,185,135},178))) or 351
+            carMaxSpeed = tonumber(model:GetAttribute(_0xdec({84,33,63,29,37,57,6,14},57)) or model:GetAttribute(_0xdec({113,34,50,2,40,58,3,9},60))) or 351
         end
-        local selectedMode = mode or _0xdec({27,1,11,15,27,31,230,238,177,176,170,147,136,148,246,163,177,249},89)
-        if selectedMode == _0xdec({234,213,210,228,227,225,236,197,199,163,148,132,42},175) then
+        local selectedMode = mode or _0xdec({116,92,40,42,60,58,5,3,78,93,73,182,175,177,213,254,222,132},54)
+        if selectedMode == _0xdec({215,250,207,135,134,134,137,230,234,156,185,167,207},146) then
             return math.floor(carMaxSpeed * 0.35)
-        elseif selectedMode == _0xdec({104,80,84,94,40,46,49,63,66,65,69,66,91,165,193,242,226,136},42) then
+        elseif selectedMode == _0xdec({54,26,238,232,254,244,251,193,140,155,143,244,237,239,155,188,156,194},116) then
             return math.floor(carMaxSpeed * 0.55)
-        elseif selectedMode == _0xdec({14,20,4,0,13,160,175,182,165,185,131,231,208,192,150},93) then
+        elseif selectedMode == _0xdec({93,101,115,81,94,17,16,7,118,104,116,22,3,17,89},14) then
             return math.floor(carMaxSpeed * 0.80)
-        elseif selectedMode == _0xdec({106,82,89,85,87,51,228,244,179,201,209,205,202,210},91) then
+        elseif selectedMode == _0xdec({33,39,46,0,12,126,91,57,104,28,38,56,1,15},16) then
             return carMaxSpeed
-        elseif selectedMode == _0xdec({213,232,215,223,221,212,224,139,167,184,181,151},150) then
+        elseif selectedMode == _0xdec({97,92,67,67,81,40,108,31,51,12,1,27},34) then
             return math.min(customLimit or 85, carMaxSpeed)
         end
         return math.floor(carMaxSpeed * 0.55)
@@ -310,18 +310,18 @@ local EMBEDDED_MODULES = {
     function VehicleService.setCollision(model, canCollide)
         if not model then return end
         for _, part in ipairs(model:GetDescendants()) do
-            if part:IsA(_0xdec({76,116,111,70,122,80,74,75},14)) then
+            if part:IsA(_0xdec({98,70,93,80,108,34,56,37},32)) then
                 part.CanCollide = canCollide
             end
         end
     end
     function VehicleService.enterVehicle(gameStateOverride)
         local gs = gameStateOverride or GameState
-        local vehiclesFolder = ReplicatedStorage:FindFirstChild(_0xdec({100,92,40,46,45,57,57,16},50))
+        local vehiclesFolder = ReplicatedStorage:FindFirstChild(_0xdec({148,172,184,190,189,137,137,128},194))
         if not vehiclesFolder then return false end
-        local getNearestSpot = vehiclesFolder:FindFirstChild(_0xdec({29,4,28,33,19,28,246,238,225,237,243,215,193,193},90))
-        local enterRemote = vehiclesFolder:FindFirstChild(_0xdec({46,28,13,229,245,216,240,244,202,201,221,221,250,176,168,186,175},107))
-        local carId = gs and gs.valueOf and gs.valueOf(_0xdec({44,55,47,45,15},79), nil)
+        local getNearestSpot = vehiclesFolder:FindFirstChild(_0xdec({207,234,226,211,193,202,192,220,179,179,157,165,179,151},136))
+        local enterRemote = vehiclesFolder:FindFirstChild(_0xdec({16,50,23,15,3,46,26,238,228,247,247,199,236,198,210,208,177},85))
+        local carId = gs and gs.valueOf and gs.valueOf(_0xdec({246,253,209,227,213},149), nil)
         if getNearestSpot and carId then pcall(function() getNearestSpot:InvokeServer(carId) end) end
         task.wait(0.3)
         if enterRemote then pcall(function() enterRemote:InvokeServer() end) end
@@ -330,35 +330,35 @@ local EMBEDDED_MODULES = {
     end
     return VehicleService
     end,
-    [_0xdec({97,107,67,8,93,80,78,53,35,50,61,44,73,46,1,8,246,230,253,242,236,246,201,193,204,168,171,170,248,177,145,138,135},18)] = function()
-    local Workspace = game:GetService(_0xdec({33,18,246,224,225,233,193,196,203},118))
+    [_0xdec({87,89,81,22,51,34,60,35,53,0,15,2,87,60,243,254,224,244,207,204,194,228,219,183,186,186,185,132,198,131,131,156,113},36)] = function()
+    local Workspace = game:GetService(_0xdec({42,235,249,249,234,208,198,205,208},125))
     local GameState = nil
     local Logger = nil
     pcall(function()
-        if typeof(script) == _0xdec({94,112,86,88,82,84,34,45},23) and script.Parent then
-            local adapters = script.Parent.Parent:FindFirstChild(_0xdec({184,132,134,158,129,153,113,121},217))
-            local gs = adapters and adapters:FindFirstChild(_0xdec({218,197,198,215,234,180,166,186,176},157))
-            if gs and gs:IsA(_0xdec({91,114,64,94,94,92,19,36,60,60,44,23},22)) then GameState = require(gs) end
-            local utils = script.Parent.Parent:FindFirstChild(_0xdec({78,54,32,60,36},59))
-            local log = utils and utils:FindFirstChild(_0xdec({88,116,69,78,85,69},20))
-            if log and log:IsA(_0xdec({204,231,235,227,241,193,248,209,203,169,183,186},129)) then Logger = require(log) end
+        if typeof(script) == _0xdec({226,220,202,180,166,160,182,185},171) and script.Parent then
+            local adapters = script.Parent.Parent:FindFirstChild(_0xdec({194,206,208,200,203,163,191,167},163))
+            local gs = adapters and adapters:FindFirstChild(_0xdec({107,82,87,36,27,59,55,41,1},44))
+            if gs and gs:IsA(_0xdec({63,22,228,242,226,240,207,192,216,216,200,203},114)) then GameState = require(gs) end
+            local utils = script.Parent.Parent:FindFirstChild(_0xdec({15,245,225,227,229},122))
+            local log = utils and utils:FindFirstChild(_0xdec({231,221,222,167,162,188},171))
+            if log and log:IsA(_0xdec({87,78,76,90,90,88,23,40,32,48,16,19},26)) then Logger = require(log) end
         end
     end)
     local Dependencies = {
         GameState = GameState,
         Logger = Logger,
     }
-    local LOG_FILE = _0xdec({84,70,86,92,94,44,57,34,7,60,19,30,0,20,239,236,226,228,176,201,195,212},32)
+    local LOG_FILE = _0xdec({3,31,253,229,241,245,210,219,240,213,200,183,191,189,180,133,149,157,219,144,108,109},119)
     local function isMilitaryBaseZone(pos, customerType, establishmentId)
         if establishmentId then
             local estLower = tostring(establishmentId):lower()
-            if estLower:find(_0xdec({134,135,135,154,108,120,114,125},231)) or estLower:find(_0xdec({3,28,16,234,254,240,234,230},110)) or estLower:find(_0xdec({247,239,201,210},150)) then
+            if estLower:find(_0xdec({254,207,223,210,212,176,170,181},159)) or estLower:find(_0xdec({195,220,208,170,190,176,170,166},174)) or estLower:find(_0xdec({219,179,165,182},186)) then
                 return true
             end
         end
         if customerType then
             local cLower = tostring(customerType):lower()
-            if cLower:find(_0xdec({53,34,56,63,11,12,2},70)) or cLower:find(_0xdec({179,184,178,138,130,150,150},208)) then
+            if cLower:find(_0xdec({181,162,184,191,139,140,130},198)) or cLower:find(_0xdec({24,237,229,255,249,251,201},123)) then
                 return true
             end
         end
@@ -374,34 +374,34 @@ local EMBEDDED_MODULES = {
         return isMilitaryBaseZone(pos, customerType, establishmentId)
     end
     function CustomerService.setDependencies(deps)
-        if type(deps) == _0xdec({177,173,177,182,132},197) then
+        if type(deps) == _0xdec({87,75,83,84,90},35) then
             if deps.GameState then Dependencies.GameState = deps.GameState end
             if deps.Logger then Dependencies.Logger = deps.Logger end
         end
         local log = Dependencies.Logger
         if log and log.log then
-            log.log(_0xdec({215,238,209,221,223,218,219,183,133,189,179,149},148), _0xdec({8,39,42,20,8,3,16,14,208,239,227,238,246,197,200,148,210,172,160,164,190,191,137,133,137,159,101,40,124,99,126,71,78,65,74,38,50,34,57,37},75), _0xdec({187,186,181,190,129,152,129},200))
+            log.log(_0xdec({250,181,180,186,186,177,134,152,184,150,150,114},185), _0xdec({101,88,71,79,45,36,53,37,13,0,30,5,19,226,237,175,255,243,205,223,219,216,172,174,180,176,184,195,153,132,155,156,99,126,103,125,87,69,92,78},38), _0xdec({6,9,224,233,244,235,236},117))
         end
     end
     function CustomerService.evaluateCandidate(item, root, options)
-        if not root or not item or not item:IsA(_0xdec({245,223,182,169,131,187,147,156},183)) then return nil end
+        if not root or not item or not item:IsA(_0xdec({47,21,8,231,217,241,229,234},109)) then return nil end
         options = options or {}
         local gs = options.GameState or Dependencies.GameState
         local ignoredMap = options.ignoredCustomers or {}
         if ignoredMap[item] and (os.clock() - ignoredMap[item] < 15) then
             return nil
         end
-        local destValue = item:FindFirstChild(_0xdec({167,175,162,172,182,136,140,128,146,109,103},195))
-        if not destValue or not destValue:IsA(_0xdec({51,49,12,228,225,246,204,192,196,218,211},112)) then
+        local destValue = item:FindFirstChild(_0xdec({86,92,51,51,39,59,61,23,3,30,22},50))
+        if not destValue or not destValue:IsA(_0xdec({248,132,187,177,186,187,179,141,159,143,100},187)) then
             return nil
         end
-        local isTaken = item:GetAttribute(_0xdec({254,208,211,218,168},170)) or item:GetAttribute(_0xdec({52,234,216,247,235,214,206,205,208},125))
+        local isTaken = item:GetAttribute(_0xdec({75,71,70,81,85},31)) or item:GetAttribute(_0xdec({3,63,11,58,20,27,29,24,231},74))
         if isTaken then
             return nil
         end
-        local missionType = tostring(item:GetAttribute(_0xdec({81,74,89,66,81,80,40,25,45,43,7},28)) or ""):lower()
-        local customerType = tostring(item:GetAttribute(_0xdec({180,158,158,144},224)) or ""):lower()
-        local estId = item:GetAttribute(_0xdec({160,142,129,141,105,105,111,97,117,76,68,116,75,75,39,47,56,50,17,1,29,18,16,241,197,247},228))
+        local missionType = tostring(item:GetAttribute(_0xdec({225,218,201,178,161,160,184,137,157,155,151},172)) or ""):lower()
+        local customerType = tostring(item:GetAttribute(_0xdec({119,83,65,93},35)) or ""):lower()
+        local estId = item:GetAttribute(_0xdec({168,150,137,117,97,97,119,105,77,68,92,124,51,51,47,55,48,10,25,25,21,26,232,249,221,255},236))
         local itemPos = item.Position
         if options.blockMilitaryBase ~= false then
             if isMilitaryBaseZone(itemPos, customerType, estId) then
@@ -411,22 +411,22 @@ local EMBEDDED_MODULES = {
                 return nil
             end
         end
-        local isCrime = (missionType == _0xdec({84,75,95,76,90,34},35) or customerType == _0xdec({51,42,60,45,5,3},68) or customerType == _0xdec({108,100,116,73,66,92,88,44},15) or customerType == _0xdec({70,84,37,45,61,52,50,23,24},51) or customerType == _0xdec({32,60,10,15,19,21},86) or customerType == _0xdec({32,54,2,5,11,7},82))
+        local isCrime = (missionType == _0xdec({98,125,77,94,84,92},21) or customerType == _0xdec({194,221,173,190,180,188},181) or customerType == _0xdec({8,0,16,237,238,224,244,240},107) or customerType == _0xdec({213,201,202,208,206,161,165,162,171},160) or customerType == _0xdec({63,49,57,58,4,0},73) or customerType == _0xdec({222,220,216,163,173,189},172))
         if not options.crimeAllowed and isCrime then
             return nil
         end
         local availableSeats = (gs and gs.getVehicleSeats and gs.getVehicleSeats()) or 4
-        local groupSize = tonumber(item:GetAttribute(_0xdec({163,153,157,140,112,84,103,111,121},228)) or item:GetAttribute(_0xdec({60,19,28,240,248},111))) or 1
+        local groupSize = tonumber(item:GetAttribute(_0xdec({154,150,132,135,137,83,110,116,112},221)) or item:GetAttribute(_0xdec({140,131,140,128,136},223))) or 1
         if groupSize > availableSeats then
             return nil
         end
-        local rating = tonumber(item:GetAttribute(_0xdec({46,226,254,248,246,248},124)) or item:GetAttribute(_0xdec({109,49,45,33,41},62))) or 1.0
+        local rating = tonumber(item:GetAttribute(_0xdec({183,141,135,147,111,111},229)) or item:GetAttribute(_0xdec({78,80,74,64,74},29))) or 1.0
         local playerRating = 999
         if gs then
             if gs.getVehicleRating then
                 playerRating = tonumber(gs.getVehicleRating()) or 999
             elseif gs.valueOf then
-                playerRating = tonumber(gs.valueOf(_0xdec({12,228,224,230,245,241,193,249,211,205,169,169,169},122), 999)) or 999
+                playerRating = tonumber(gs.valueOf(_0xdec({148,140,152,158,157,105,105,65,123,85,65,65,81},226), 999)) or 999
             end
         end
         if rating > playerRating and rating > 0 then
@@ -442,14 +442,14 @@ local EMBEDDED_MODULES = {
             tripDistance = (itemPos - destValue.Value.Position).Magnitude
         end
         local score = pickupDistance
-        local mode = options.customerMode or _0xdec({39,9,28,2,24,247,255,178,205,210,206,222},97)
-        if mode == _0xdec({243,161,170,160,188,147,147,206,165,149,96,97,100,104},189) then
+        local mode = options.customerMode or _0xdec({50,26,241,253,245,228,234,133,248,193,211,177},116)
+        if mode == _0xdec({194,246,251,211,205,220,194,157,148,162,177,178,149,151},140) then
             score = pickupDistance
-        elseif mode == _0xdec({97,79,66,76,31,20,44,32,50,12,14},35) then
+        elseif mode == _0xdec({248,164,187,187,246,143,133,159,155,151,103},186) then
             score = pickupDistance - (rating * 450)
-        elseif mode == _0xdec({188,155,156,104,103,119,106,84,7,105,71,83,54,58},239) then
+        elseif mode == _0xdec({130,181,190,138,129,145,136,118,41,87,101,113,80,92},209) then
             score = (groupSize * 100000) + pickupDistance
-        elseif mode == _0xdec({149,187,146,156,138,133,137,36,95,96,112,80},211) then
+        elseif mode == _0xdec({230,198,221,193,217,176,190,241,140,173,143,157},160) then
             local effectiveTrip = (tripDistance > 0) and tripDistance or 5000
             score = effectiveTrip + (pickupDistance * 0.05)
         end
@@ -464,7 +464,7 @@ local EMBEDDED_MODULES = {
             groupSize = groupSize,
             tripDistance = tripDistance,
             establishmentId = estId,
-            customerType = tostring(item:GetAttribute(_0xdec({128,162,146,140},212)) or _0xdec({57,46,198},119)),
+            customerType = tostring(item:GetAttribute(_0xdec({7,35,17,13},83)) or _0xdec({160,165,191},238)),
             distance = pickupDistance,
         }
     end
@@ -473,12 +473,12 @@ local EMBEDDED_MODULES = {
         local gs = options.GameState or Dependencies.GameState
         local log = options.Logger or Dependencies.Logger
         local folders = {}
-        local fNew = Workspace:FindFirstChild(_0xdec({103,85,64,125,48,63,39,53,12,13,29,5},41))
+        local fNew = Workspace:FindFirstChild(_0xdec({226,214,205,130,189,188,162,178,137,142,128,138},172))
         if fNew then table.insert(folders, fNew) end
-        local fCust = Workspace:FindFirstChild(_0xdec({199,254,225,237,207,202,203,199,207},132))
+        local fCust = Workspace:FindFirstChild(_0xdec({50,13,12,242,226,249,254,208,218},113))
         if fCust then table.insert(folders, fCust) end
         if #folders == 0 then
-            if log then log.log(_0xdec({45,230,237,253,223,211,218,192,196},126), _0xdec({163,146,157,129,147,110,111,99,56,121,73,65,80,94,48,58,112,127,16,0,27,48,15,242,252,224,251,248,214,216,157,250,181,180,186,186,177,134,152,130,209,223,104,98,96,59,68,70,69,89,90,101,37,61,122,54,7,29,29,14,244,234,241,252,129},224), _0xdec({93,77,52,34,38},56)) end
+            if log then log.log(_0xdec({109,38,45,61,31,19,26,0,4},62), _0xdec({101,88,71,79,45,36,53,37,126,3,3,31,30,228,250,252,182,181,234,206,197,250,181,180,186,186,177,134,152,130,215,188,115,126,96,116,79,76,66,68,23,101,34,60,46,65,14,0,3,19,224,171,251,247,128,240,193,199,215,176,186,176,187,186,199},38), _0xdec({50,44,23,3,1},87)) end
             return nil
         end
         local preferredRadius = options.maxSearchRadius or 3000
@@ -486,7 +486,7 @@ local EMBEDDED_MODULES = {
         local currentCarRating = 0
         if gs then
             if gs.getVehicleRating then currentCarRating = tonumber(gs.getVehicleRating()) or 0
-            elseif gs.valueOf then currentCarRating = tonumber(gs.valueOf(_0xdec({195,217,171,163,178,180,186,180,140,128,146,108,110},181), 0)) or 0 end
+            elseif gs.valueOf then currentCarRating = tonumber(gs.valueOf(_0xdec({190,170,190,180,135,135,151,171,97,115,103,123,123},200), 0)) or 0 end
         end
         local seatsTotal = (gs and gs.getVehicleSeats and gs.getVehicleSeats()) or 4
         local candidateOpts = {
@@ -501,7 +501,7 @@ local EMBEDDED_MODULES = {
         local evaluatedCount = 0
         for _, folder in ipairs(folders) do
             for _, desc in ipairs(folder:GetDescendants()) do
-                if desc:IsA(_0xdec({220,196,223,214,234,160,186,187},158)) and desc:FindFirstChild(_0xdec({196,194,221,193,213,173,171,165,177,176,136},160)) then
+                if desc:IsA(_0xdec({87,125,80,79,97,89,77,50},21)) and desc:FindFirstChild(_0xdec({139,147,142,112,98,124,120,84,78,65,91},239)) then
                     evaluatedCount = evaluatedCount + 1
                     local candidate = CustomerService.evaluateCandidate(desc, root, candidateOpts)
                     if candidate and (best == nil or candidate.score < best.score) then
@@ -514,7 +514,7 @@ local EMBEDDED_MODULES = {
             candidateOpts.overrideMaxRadius = 999999
             for _, folder in ipairs(folders) do
                 for _, desc in ipairs(folder:GetDescendants()) do
-                    if desc:IsA(_0xdec({109,87,78,33,27,51,43,20},47)) and desc:FindFirstChild(_0xdec({36,34,61,33,53,13,11,5,17,16,232},64)) then
+                    if desc:IsA(_0xdec({2,38,61,48,12,2,24,5},64)) and desc:FindFirstChild(_0xdec({253,197,212,218,220,210,162,190,184,183,177},153)) then
                         local candidate = CustomerService.evaluateCandidate(desc, root, candidateOpts)
                         if candidate and (best == nil or candidate.score < best.score) then
                             best = candidate
@@ -524,15 +524,15 @@ local EMBEDDED_MODULES = {
             end
         end
         if best then
-            local auditLine = string.format(_0xdec({119,22,73,28,104,191,201,210,226,75,49,49,207,212,203,219,188,244,227,255,246,250,148,247,244,128,199,154,173,215,154,108,127,103,32,1,13,1,6,91,100,56,38,44,4,20,78,9,92,241,235,229,241,241,193,151,148,158,236,248,182,53,70,96,204,143,218,114,109,110,98,110,30,11,23,93,96,59,110,33,46,10,26,75,88,90,168,189,242,187,209,221,197,211,205,229,176,243,191,146,156,213,214,216,119,43,110,57,83,68,65,71,89,121,106,116,118,110,0,77,92,30,244,232,252,173,190,128,200,154,176},44),
-                os.date(_0xdec({13,119},40)), tostring(best.customerType):upper(), best.distance, best.rating, best.groupSize, best.tripDistance or 0, tostring(best.establishmentId or _0xdec({36,62,54,58},74)), best.score, evaluatedCount)
+            local auditLine = string.format(_0xdec({225,228,187,146,246,45,123,100,116,217,67,79,65,70,89,109,10,102,113,113,8,8,6,97,66,50,85,4,35,165,232,250,233,213,146,143,147,147,244,173,242,170,148,146,138,134,220,127,42,99,121,107,79,67,83,1,98,108,126,102,56,135,244,246,90,253,168,252,243,252,208,216,136,153,229,163,238,169,252,151,152,152,136,197,38,40,58,43,68,9,67,67,75,33,63,115,38,65,13,28,2,71,164,174,225,185,220,135,221,214,211,177,175,235,248,250,200,220,146,219,42,108,102,118,114,31,12,22,94,104,66},186),
+                os.date(_0xdec({242,134},215)), tostring(best.customerType):upper(), best.distance, best.rating, best.groupSize, best.tripDistance or 0, tostring(best.establishmentId or _0xdec({224,250,242,198},142)), best.score, evaluatedCount)
             pcall(function()
-                if typeof(appendfile) == _0xdec({129,155,155,159,119,99,126,118},231) then appendfile(LOG_FILE, auditLine) end
+                if typeof(appendfile) == _0xdec({171,161,181,129,157,153,152,144},205) then appendfile(LOG_FILE, auditLine) end
             end)
             if log then
-                local crimeTag = best.isCrime and _0xdec({112,12,29,55,37,62,63,220},80) or ""
-                log.log(_0xdec({219,247,239,195,206,198},143), string.format(_0xdec({12,62,45,49,2,77,23,14,241,253,255,250,251,215,140,232,159,178,149,234,165,253,152,203,182,144,115,115,111,123,127,70,16,17,29,17,118,43,116,40,22,28,20,4,94,249,172,193,251,213,193,193,209,135,228,238,252,232,134,5,118,112,220,127,42,69,121,109,65,72,64,1,98,18,117,36,3},74),
-                    tostring(best.customerType or _0xdec({11,28,16},69)):upper(), crimeTag, best.distance, best.rating, tostring(best.establishmentId or _0xdec({108,74,69,73,45,37,51,45,9,8,0},40))), _0xdec({65,76,35,36,43,38,47},50))
+                local crimeTag = best.isCrime and _0xdec({88,36,197,223,221,214,231,244},120) or ""
+                log.log(_0xdec({30,48,42,56,3,25},74), string.format(_0xdec({220,206,221,193,210,157,167,190,161,173,143,138,139,135,220,88,47,98,69,58,85,13,72,27,6,32,35,35,63,11,15,22,64,161,173,161,166,251,132,216,198,204,164,180,238,169,252,177,139,133,145,145,97,55,52,62,12,24,86,213,166,192,108,47,122,53,9,29,17,24,240,177,178,194,133,212,243},154),
+                    tostring(best.customerType or _0xdec({237,250,242},163)):upper(), crimeTag, best.distance, best.rating, tostring(best.establishmentId or _0xdec({174,148,139,139,111,99,117,111,75,70,94},234))), _0xdec({172,147,142,151,158,113,122},223))
             end
         end
         return best
@@ -544,8 +544,8 @@ local EMBEDDED_MODULES = {
             local part = cached.part
             local ignoredMap = state.ignoredCustomers or {}
             local isIgnored = ignoredMap[part] and (os.clock() - ignoredMap[part] < 15)
-            local isTaken = part:GetAttribute(_0xdec({29,49,60,59,11},73)) or part:GetAttribute(_0xdec({115,47,27,42,36,43,13,8,23},58))
-            local isMilitary = (settings.blockMilitaryBase ~= false) and isMilitaryBaseZone(part.Position, part:GetAttribute(_0xdec({186,140,140,102},238)), part:GetAttribute(_0xdec({136,182,169,149,129,129,151,137,109,100,124,92,83,83,79,87,80,42,57,57,53,58,8,25,61,31},204)))
+            local isTaken = part:GetAttribute(_0xdec({4,54,53,0,2},80)) or part:GetAttribute(_0xdec({47,3,39,30,240,255,249,244,251},102))
+            local isMilitary = (settings.blockMilitaryBase ~= false) and isMilitaryBaseZone(part.Position, part:GetAttribute(_0xdec({23,51,33,61},67)), part:GetAttribute(_0xdec({2,40,39,47,11,7,17,3,23,234,226,214,233,213,201,205,218,212,183,163,191,188,142,147,167,145},70)))
             if not isIgnored and not isTaken and not isMilitary then
                 return cached
             end
@@ -571,14 +571,14 @@ local EMBEDDED_MODULES = {
     end
     return CustomerService
     end,
-    [_0xdec({57,35,59,112,21,8,6,13,235,234,245,228,177,238,201,202,233,164,186,185,191,190,129,197,158,140,97,114},74)] = function()
-    local HttpService = game:GetService(_0xdec({86,81,88,67,105,36,58,57,63,62,1},30))
-    local KEY_FILE = _0xdec({97,93,59,35,19,55,44,21,38,17,2,172,253,232,227},53)
-    local WORKINK_LINK = _0xdec({88,67,74,53,63,105,117,78,31,0,4,22,170,226,252,242,143,149,220,131,241,236,161,180,161,242,149,148,135,143,103,100},48)
-    local API_ENDPOINT = _0xdec({15,26,1,12,240,176,190,183,232,201,223,223,149,171,167,187,248,129,132,156,154,213,119,58,32,98,114,79,78,92,22,41,52,24,52,48,10,14,94},103)
+    [_0xdec({158,134,152,45,122,117,101,104,76,79,86,73,110,3,42,47,14,1,25,4,16,227,226,160,249,233,194,223},237)] = function()
+    local HttpService = game:GetService(_0xdec({143,186,161,172,176,143,131,142,150,101,104},199))
+    local KEY_FILE = _0xdec({125,81,79,87,7,35,32,41,42,13,22,88,9,252,255},41)
+    local WORKINK_LINK = _0xdec({197,192,207,178,186,234,248,241,146,131,129,145,47,97,97,125,50,22,89,4,116,111,44,43,44,113,16,19,2,12,26,235},173)
+    local API_ENDPOINT = _0xdec({245,208,223,194,202,250,232,225,162,179,145,129,223,145,145,109,34,75,122,82,64,31,65,12,106,56,60,49,4,6,64,31,14,210,234,254,240,196,136},157)
     local fSetClipboard = function(text)
         local fn = setclipboard or toclipboard or set_clipboard or (Clipboard and Clipboard.set) or (syn and syn.write_clipboard)
-        if typeof(fn) == _0xdec({237,231,247,195,211,199,218,210},139) then
+        if typeof(fn) == _0xdec({119,109,113,69,89,93,84,44},17) then
             pcall(fn, tostring(text))
         end
     end
@@ -600,54 +600,54 @@ local EMBEDDED_MODULES = {
     end
     function KeyService.verifyKey(token)
         if not token or #tostring(token) == 0 then
-            KeyService.onMessage(_0xdec({103,82,32,45,32,63,65,13,1,2,24,246,171,243,185,214,198,194,220,216,227,161,180,161,255,146,130,159,158,108,39},55))
+            KeyService.onMessage(_0xdec({127,90,88,37,56,55,121,5,9,26,16,14,163,235,177,238,254,202,196,208,155,169,172,169,247,170,138,135,150,148,47},47))
             return false
         end
-        token = tostring(token):gsub(_0xdec({98,61,126},71), "")
+        token = tostring(token):gsub(_0xdec({23,74,107},50), "")
         if not fRequest then
-            KeyService.onMessage(_0xdec({175,186,161,172,35,120,116,105,106,67,94,64,72,98,40,34,50,126,11,3,7,90,242,253,255,230,242,214,223,215,221,224,174,160,245,165,140,159,131,216,154,126,104,119,110,86,70,66,25},231))
+            KeyService.onMessage(_0xdec({222,201,240,251,146,203,165,182,187,176,175,151,153,209,153,141,99,45,122,116,86,9,67,66,78,53,35,33,46,4,12,79,31,19,164,242,253,236,210,135,203,205,217,160,191,165,183,173,200},150))
             return false
         end
         local url = API_ENDPOINT .. token
         local ok, response = pcall(function()
             return fRequest({
                 Url = url,
-                Method = _0xdec({100,111,101},35),
+                Method = _0xdec({90,97,127},29),
             })
         end)
-        if ok and typeof(response) == _0xdec({249,245,249,206,204},141) and response.StatusCode == 200 then
+        if ok and typeof(response) == _0xdec({177,173,177,182,132},197) and response.StatusCode == 200 then
             local decoded = lDecode(response.Body)
             if decoded and decoded.valid == true then
                 return true, decoded
             else
-                KeyService.onMessage(_0xdec({188,128,157,152,106,43,123,106,0,78,64,67,93,47,35,53,120,48,20,77,17,3,242,224,226,242,250,139},232))
+                KeyService.onMessage(_0xdec({55,5,26,29,17,166,228,231,187,203,199,198,214,210,172,168,243,181,147,200,138,142,141,109,121,119,125,14},99))
                 return false
             end
         else
-            KeyService.onMessage(_0xdec({141,179,176,140,130,138,213,136,108,42,114,119,113,72,72,87,79,98,61,63,119,9,10,30,24,84,232,230,228,182,238,193,217,196,220,178,233},203))
+            KeyService.onMessage(_0xdec({226,202,219,213,165,163,238,161,179,195,137,158,150,145,99,110,96,59,86,70,16,96,81,55,39,125,51,15,3,79,5,24,246,253,247,235,142},164))
             return false
         end
     end
     function KeyService.getSavedKey()
-        local isFile = typeof(isfile) == _0xdec({55,45,49,5,25,29,20,236},81) and isfile
-        local readFile = typeof(readfile) == _0xdec({136,128,146,96,126,120,119,113},238) and readfile
+        local isFile = typeof(isfile) == _0xdec({91,49,37,49,45,9,8,0},61) and isfile
+        local readFile = typeof(readfile) == _0xdec({92,52,38,44,34,52,11,5},58) and readfile
         if isFile and readFile and isFile(KEY_FILE) then
             local ok, content = pcall(readFile, KEY_FILE)
-            if ok and typeof(content) == _0xdec({224,238,211,193,193,209},147) and #content > 0 then
-                return content:gsub(_0xdec({55,106,11},18), "")
+            if ok and typeof(content) == _0xdec({238,208,217,219,215,167},157) and #content > 0 then
+                return content:gsub(_0xdec({60,83,12},25), "")
             end
         end
         return nil
     end
     function KeyService.saveKey(key)
-        local writeFile = typeof(writefile) == _0xdec({69,95,95,91,75,47,34,58},35) and writefile
+        local writeFile = typeof(writefile) == _0xdec({26,246,228,242,236,246,201,195},124) and writefile
         if writeFile and key then
-            pcall(writeFile, KEY_FILE, tostring(key):gsub(_0xdec({226,189,254},199), ""))
+            pcall(writeFile, KEY_FILE, tostring(key):gsub(_0xdec({158,177,226},187), ""))
         end
     end
     function KeyService.deleteSavedKey()
-        local deleteFile = typeof(delfile) == _0xdec({22,2,16,230,248,250,245,207},112) and delfile
-        local isFile = typeof(isfile) == _0xdec({142,154,152,158,112,98,125,119},232) and isfile
+        local deleteFile = typeof(delfile) == _0xdec({66,94,92,90,52,46,33,59},36) and delfile
+        local isFile = typeof(isfile) == _0xdec({176,168,138,136,134,144,111,105},214) and isfile
         if deleteFile and isFile and isFile(KEY_FILE) then
             pcall(deleteFile, KEY_FILE)
         end
@@ -666,24 +666,24 @@ local EMBEDDED_MODULES = {
     end
     return KeyService
     end,
-    [_0xdec({154,130,148,209,118,105,97,108,72,75,74,69,18,9,36,36,60,13,2,0,1,47,230,248,231,241,252,195,131,216,206,163,188},233)] = function()
-    local Players = game:GetService(_0xdec({246,193,213,194,167,187,163},166))
-    local RunService = game:GetService(_0xdec({253,195,211,151,174,160,175,137,132,139},175))
-    local Workspace = game:GetService(_0xdec({143,176,148,134,135,139,99,106,117},216))
+    [_0xdec({153,131,155,208,117,104,102,109,75,74,85,68,17,8,35,37,63,12,13,1,2,46,225,249,228,240,195,194,128,217,201,162,191},234)] = function()
+    local Players = game:GetService(_0xdec({205,200,202,203,220,178,180},157))
+    local RunService = game:GetService(_0xdec({101,75,43,31,54,40,23,1,12,19},55))
+    local Workspace = game:GetService(_0xdec({239,208,180,166,167,171,131,138,149},184))
     local LocalPlayer = Players.LocalPlayer
     local VehicleService = nil
     local RouteService = nil
     local Logger = nil
     pcall(function()
-        if typeof(script) == _0xdec({238,192,198,200,162,164,178,189},167) and script.Parent then
-            local adapters = script.Parent.Parent:FindFirstChild(_0xdec({193,195,207,197,200,166,184,162},160))
-            local vs = adapters and adapters:FindFirstChild(_0xdec({209,235,253,245,192,198,212,235,218,180,187,189,184,135},135))
-            if vs and vs:IsA(_0xdec({252,215,219,179,161,177,136,129,155,153,135,138},177)) then VehicleService = require(vs) end
-            local rs = adapters and adapters:FindFirstChild(_0xdec({134,180,151,157,149,164,155,119,122,122,121,68},212))
-            if rs and rs:IsA(_0xdec({97,92,94,52,36,42,5,62,22,2,2,13},44)) then RouteService = require(rs) end
-            local utils = script.Parent.Parent:FindFirstChild(_0xdec({97,111,75,69,67},20))
-            local log = utils and utils:FindFirstChild(_0xdec({243,169,170,179,190,144},191))
-            if log and log:IsA(_0xdec({159,182,132,146,130,144,175,96,120,120,104,107},210)) then Logger = require(log) end
+        if typeof(script) == _0xdec({69,125,105,85,73,65,85,88},12) and script.Parent then
+            local adapters = script.Parent.Parent:FindFirstChild(_0xdec({173,183,187,145,156,138,132,142},204))
+            local vs = adapters and adapters:FindFirstChild(_0xdec({55,13,7,31,30,232,238,193,252,210,209,199,214,217},97))
+            if vs and vs:IsA(_0xdec({55,238,236,250,250,248,247,200,192,208,176,179},122)) then VehicleService = require(vs) end
+            local rs = adapters and adapters:FindFirstChild(_0xdec({207,203,222,198,220,147,162,188,163,181,128,143},157))
+            if rs and rs:IsA(_0xdec({99,90,88,54,38,52,11,60,20,4,4,15},46)) then RouteService = require(rs) end
+            local utils = script.Parent.Parent:FindFirstChild(_0xdec({108,84,78,66,70},25))
+            local log = utils and utils:FindFirstChild(_0xdec({82,74,75,84,95,51},30))
+            if log and log:IsA(_0xdec({2,57,57,17,7,23,42,227,245,231,229,232},79)) then Logger = require(log) end
         end
     end)
     local Dependencies = {
@@ -693,27 +693,27 @@ local EMBEDDED_MODULES = {
     }
     local MovementService = {}
     function MovementService.setDependencies(deps)
-        if type(deps) == _0xdec({202,164,174,191,191},190) then
+        if type(deps) == _0xdec({162,188,134,135,151},214) then
             if deps.VehicleService then Dependencies.VehicleService = deps.VehicleService end
             if deps.RouteService then Dependencies.RouteService = deps.RouteService end
             if deps.Logger then Dependencies.Logger = deps.Logger end
         end
         local log = Dependencies.Logger
         if log and log.log then
-            log.log(_0xdec({49,236,252,244,245,250,200,217,253,213,171,189},124), _0xdec({10,33,35,57,14,15,31,12,44,227,255,226,242,193,204,144,222,208,172,184,186,187,141,129,149,147,153,36,120,103,122,67,66,93,70,90,54,38,61,33},71), _0xdec({56,39,58,3,2,29,6},75))
+            log.log(_0xdec({49,236,252,244,245,250,200,217,253,213,171,189},124), _0xdec({229,192,192,216,169,174,188,173,179,130,156,131,149,96,111,49,113,113,79,89,93,90,46,32,42,50,58,69,31,6,25,226,237,252,229,251,209,199,222,192},168), _0xdec({20,27,22,31,230,249,226},103))
         end
     end
     local function getTargetCFrame(target)
         if not target then return nil end
-        if typeof(target) == _0xdec({22,8,30,0,26,236,234,245},95) then
-            if target:IsA(_0xdec({118,90,49,44,0,54,44,17},52)) then
+        if typeof(target) == _0xdec({83,79,91,91,87,83,39,46},26) then
+            if target:IsA(_0xdec({237,215,206,161,155,179,171,148},175)) then
                 return target.CFrame
-            elseif target:IsA(_0xdec({31,54,4,2,2},82)) then
+            elseif target:IsA(_0xdec({52,239,227,235,249},121)) then
                 return target:GetPivot()
             end
-        elseif typeof(target) == _0xdec({240,252,179,169,162,179},179) then
+        elseif typeof(target) == _0xdec({164,168,135,157,110,111},231) then
             return target
-        elseif typeof(target) == _0xdec({42,230,233,229,247,237,149},124) then
+        elseif typeof(target) == _0xdec({236,164,171,187,185,175,215},186) then
             return CFrame.new(target)
         end
         return nil
@@ -726,11 +726,11 @@ local EMBEDDED_MODULES = {
         local filterList = {}
         if model then table.insert(filterList, model) end
         if LocalPlayer and LocalPlayer.Character then table.insert(filterList, LocalPlayer.Character) end
-        local markers = Workspace:FindFirstChild(_0xdec({9,1,21,5,28,18,228,199,240,234,244,195,223,199},89))
+        local markers = Workspace:FindFirstChild(_0xdec({16,38,60,62,53,13,13,60,25,13,237,232,230,232},64))
         if markers then table.insert(filterList, markers) end
-        local newCustomers = Workspace:FindFirstChild(_0xdec({139,169,164,153,148,155,155,153,144,97,121,97},197))
+        local newCustomers = Workspace:FindFirstChild(_0xdec({143,173,184,149,168,151,159,157,148,101,117,125},193))
         if newCustomers then table.insert(filterList, newCustomers) end
-        local customers = Workspace:FindFirstChild(_0xdec({151,174,145,157,159,154,155,119,127},212))
+        local customers = Workspace:FindFirstChild(_0xdec({159,150,153,133,151,146,99,127,103},220))
         if customers then table.insert(filterList, customers) end
         raycastParams.FilterDescendantsInstances = filterList
         local rayOrigin = Vector3.new(targetPos.X, targetPos.Y + 50, targetPos.Z)
@@ -756,7 +756,7 @@ local EMBEDDED_MODULES = {
         if options.onNavigatingChanged then options.onNavigatingChanged(true) end
         local totalDist = (targetCF.Position - primary.Position).Magnitude
         if log then
-            log.log(_0xdec({220,250,233,215,207},142), string.format(_0xdec({196,242,209,223,215,153,167,162,160,176,174,130,158,148,156,197,38,40,112,59,65,65,85,84,85,53,35,58,52,21,27,79,10,93,192,226,225,237,193,201,205,208,134,227,239,255,232,185,198,158,128,142,102,122},150), #waypoints, totalDist), _0xdec({215,171,170,188},190))
+            log.log(_0xdec({63,27,14,246,236},109), string.format(_0xdec({211,231,250,226,248,132,204,215,215,165,181,175,161,185,135,208,209,221,155,38,110,124,126,65,66,64,88,87,43,56,32,122,29,72,43,31,14,240,234,252,250,197,157,142,144,146,243,172,241,171,171,147,137,135},129), #waypoints, totalDist), _0xdec({60,50,5,5},85))
         end
         vs.setCollision(model, false)
         local currentSpeed = 20
@@ -779,13 +779,13 @@ local EMBEDDED_MODULES = {
                 pcall(function() options.onNavigatingChanged(false) end)
             end
             if log then
-                log.log(_0xdec({55,238,254,234,251,248,202,223},122), _0xdec({42,31,27,18,236,255,250,245,207,219,143,196,216,183,191,189,171,133,131,194,213,138,102,102,126,123,118,82,68,81,72,98,59,53,36,59,17},105), _0xdec({32,62,49,49},73))
+                log.log(_0xdec({105,68,68,92,45,34,32,33},36), _0xdec({168,157,149,108,110,125,124,115,77,89,17,74,90,53,57,59,41,7,13,92,87,8,224,224,252,249,200,220,198,211,206,228,185,183,170,133,147},235), _0xdec({222,208,163,163},183))
             end
         end
         local success, completed = pcall(function()
             while isEnabledFn() and canContinueFn() and currentIndex <= #waypoints do
                 if not model.Parent or not primary.Parent or not targetPart.Parent then
-                    if log then log.log(_0xdec({209,204,220,212,213,218,168,185},156), _0xdec({183,139,131,159,154,114,45,123,105,2,68,95,83,91,41,108,33,63,12,7,25,19,25,164,237,224,246,205,135,249,218,206,168,185,161,185,188,131},227), _0xdec({73,36,62,61},62)) end
+                    if log then log.log(_0xdec({99,90,74,38,39,52,54,43},46), _0xdec({121,85,73,37,44,36,119,49,23,76,30,21,229,237,227,182,239,193,198,221,207,165,163,238,179,174,140,135,209,175,144,116,102,103,107,67,74,85},45), _0xdec({31,14,4,19},104)) end
                     return false
                 end
                 local dt = RunService.RenderStepped:Wait()
@@ -810,8 +810,8 @@ local EMBEDDED_MODULES = {
                 if dist < threshold or passedCheckpoint then
                     currentIndex = currentIndex + 1
                     if currentIndex <= #waypoints and log then
-                        local methodTag = passedCheckpoint and _0xdec({53,23,13,29,5,21,235,228,230},90) or _0xdec({106,122,71,78,92,94,38},24)
-                        log.log(_0xdec({196,242,209,223,215,233,178,168,169,167,185,144,153},150), string.format(_0xdec({212,246,192,207,216,202,174,161,161,162,253,193,143,221,220,100,39,126,116,111,80,79,85,24,23,99,62,125},151), currentIndex - 1, #waypoints, methodTag), _0xdec({135,155,154,108},238))
+                        local methodTag = passedCheckpoint and _0xdec({255,225,251,215,223,219,213,174,188},144) or _0xdec({158,150,155,98,96,106,114},236)
+                        log.log(_0xdec({241,197,196,204,218,150,191,187,188,144,140,131,132},163), string.format(_0xdec({166,132,150,153,106,120,96,127,115,80,11,23,93,111,98,42,117,44,2,25,2,29,27,166,165,177,232,139},229), currentIndex - 1, #waypoints, methodTag), _0xdec({226,252,255,207},139))
                     end
                     lastStuckCheckTime = os.clock()
                     lastStuckCheckPos = primary.Position
@@ -820,7 +820,7 @@ local EMBEDDED_MODULES = {
                 if os.clock() - lastStuckCheckTime > 1.2 then
                     local movedDist = (currentPos - lastStuckCheckPos).Magnitude
                     if movedDist < 2.5 and dist > 8 then
-                        if log then log.log(_0xdec({21,47,57,49,60,10,8},67), _0xdec({133,169,145,136,153,217,100,98,122,112,127,87,79,85,25,31,5,44,56,56,23,5,17,3,23,235,235,179,248,216,216,206,197,206,234,229,252},214), _0xdec({250,245,233,204},141)) end
+                        if log then log.log(_0xdec({79,69,79,71,86,80,38},25), _0xdec({223,231,239,194,195,143,210,216,176,174,177,173,133,131,207,213,191,98,102,114,109,115,71,89,93,85,37,105,50,46,46,4,31,0,84,175,166},140), _0xdec({72,39,63,58},63)) end
                         primary.AssemblyLinearVelocity = Vector3.zero
                         primary.AssemblyAngularVelocity = Vector3.zero
                         local safeBackPos = currentPos - (dirFlat * 8) + Vector3.new(0, 3, 0)
@@ -828,7 +828,7 @@ local EMBEDDED_MODULES = {
                         task.wait(0.15)
                         local bypassWaypoints = rs.getBypassWaypoints(primary.Position, groundedTarget, model, vs)
                         if bypassWaypoints and #bypassWaypoints > 1 then
-                            if log then log.log(_0xdec({19,41,59,51,2,4,10},69), _0xdec({208,224,208,198,221,198,156,177,165,164,172,186,198,132,154,136,103,123,100,114,122,5,69,93,78,46,104,63,55,41,12},146), _0xdec({124,114,69,69},21)) end
+                            if log then log.log(_0xdec({192,248,204,194,209,213,165},150), _0xdec({24,24,24,14,5,14,164,249,253,236,212,194,142,220,210,176,175,163,172,186,130,205,157,149,118,102,48,103,127,81,68},90), _0xdec({20,234,237,253},125)) end
                             local newWaypoints = {}
                             for k = 1, currentIndex - 1 do table.insert(newWaypoints, waypoints[k]) end
                             for _, wp in ipairs(bypassWaypoints) do table.insert(newWaypoints, wp.Position) end
@@ -874,11 +874,11 @@ local EMBEDDED_MODULES = {
         end)
         cleanup()
         if not success then
-            if log then log.log(_0xdec({36,31,1,27,232,233,253,238,228,218,221,217,207},105), tostring(completed), _0xdec({52,42,45,9,31},81)) end
+            if log then log.log(_0xdec({25,52,20,12,29,18,16,241,201,225,232,206,218},84), tostring(completed), _0xdec({61,45,20,2,6},88)) end
             return false
         end
         if completed and log then
-            log.log(_0xdec({202,240,211,217,209},152), _0xdec({194,248,235,209,201,147,217,174,165,191,186,184,144,142,150,213,32,115,111,103,123,70,94,17,74,90,39,46,60,62,6},144), _0xdec({25,4,27,28,227,254,231},106))
+            log.log(_0xdec({140,138,153,135,159},222), _0xdec({55,3,6,14,228,168,236,249,240,212,199,215,205,165,163,226,245,168,130,152,150,157,139,38,127,113,122,65,65,85,83},101), _0xdec({52,59,54,63,6,25,2},71))
         end
         return completed == true
     end
@@ -886,32 +886,32 @@ local EMBEDDED_MODULES = {
     end,
 }
 local function loadModule(relPath)
-    if typeof(script) == _0xdec({224,222,196,202,164,162,176,191},169) and script.Parent then
+    if typeof(script) == _0xdec({203,231,227,227,255,203,207,214},130) and script.Parent then
         local current = script.Parent
-        for segment in string.gmatch(relPath, _0xdec({237,227,235,150,249},182)) do
-            segment = segment:gsub(_0xdec({253,241,138,152,149,142,38},216), ""):gsub(_0xdec({128,130,223,207,160,236},165), "")
+        for segment in string.gmatch(relPath, _0xdec({194,254,136,243,158},153)) do
+            segment = segment:gsub(_0xdec({117,121,50,16,13,6,94},80), ""):gsub(_0xdec({250,200,129,129,154,38},223), "")
             current = current and current:FindFirstChild(segment)
         end
-        if current and current:IsA(_0xdec({3,58,56,22,6,20,43,28,244,228,228,239},78)) then
+        if current and current:IsA(_0xdec({31,54,4,18,2,16,47,224,248,248,232,235},82)) then
             return require(current)
         end
     end
-    local isFile = typeof(isfile) == _0xdec({238,250,248,254,208,194,221,215},136) and isfile
-    local readFile = typeof(readfile) == _0xdec({64,88,90,88,54,32,63,57},38) and readfile
-    local loadString = typeof(loadstring) == _0xdec({92,52,38,44,34,52,11,5},58) and loadstring
+    local isFile = typeof(isfile) == _0xdec({214,194,208,166,184,186,181,143},176) and isfile
+    local readFile = typeof(readfile) == _0xdec({135,157,129,149,137,109,100,124},225) and readfile
+    local loadString = typeof(loadstring) == _0xdec({141,135,151,99,115,103,122,114},235) and loadstring
     if isFile and readFile and loadString then
         local searchPaths = {
             relPath,
-            _0xdec({65,93,59,35,51,55,44,21,66},53) .. relPath,
+            _0xdec({189,177,175,183,135,131,128,137,46},201) .. relPath,
         }
         for _, path in ipairs(searchPaths) do
             local exists = false
             pcall(function() exists = isFile(path) end)
             if exists then
                 local readOk, content = pcall(readFile, path)
-                if readOk and typeof(content) == _0xdec({15,247,248,248,246,248},124) and #content > 0 then
+                if readOk and typeof(content) == _0xdec({166,168,145,131,159,159},213) and #content > 0 then
                     local fnOk, fn = pcall(loadString, content)
-                    if fnOk and typeof(fn) == _0xdec({131,153,157,153,117,97,96,120},229) then
+                    if fnOk and typeof(fn) == _0xdec({46,58,56,62,16,2,29,23},72) then
                         local runOk, result = pcall(fn)
                         if runOk and result ~= nil then
                             return result
@@ -924,27 +924,27 @@ local function loadModule(relPath)
     if EMBEDDED_MODULES[relPath] then
         return EMBEDDED_MODULES[relPath]()
     end
-    error(string.format(_0xdec({117,91,40,36,42,50,125,16,4,82,21,239,230,234,181,241,204,206,196,212,218,230,234,241,168,197},51), relPath))
+    error(string.format(_0xdec({125,35,32,60,50,58,69,24,28,90,237,231,238,242,189,201,196,214,204,172,162,238,242,249,144,205},59), relPath))
 end
-local SCRIPT_KEY = _0xdec({34,28,252,226,208,246,211,212,241,253,197,161,184,184,188,153,135,159,153,164,116,56,39,72,88,76,84},118)
+local SCRIPT_KEY = _0xdec({155,183,165,141,169,157,138,115,88,70,108,126,81,67,85,126,94,52,32,11,45,83,94,47,49,23,253},207)
 local function getSharedStore()
     local ok, globals = pcall(function() return getscriptglobals() end)
-    if ok and typeof(globals) == _0xdec({44,62,4,1,17},88) and globals.shared then return globals.shared end
+    if ok and typeof(globals) == _0xdec({219,215,223,168,174},175) and globals.shared then return globals.shared end
     return _G
 end
 local SharedStore = getSharedStore()
 local function fullyDestroy()
-    if type(SharedStore[SCRIPT_KEY]) == _0xdec({205,161,165,162,176},185) then
+    if type(SharedStore[SCRIPT_KEY]) == _0xdec({85,73,77,90,88},33) then
         SharedStore[SCRIPT_KEY].running = false
     end
-    local CoreGui = game:GetService(_0xdec({1,38,34,50,25,16,5},66))
-    local hui = (typeof(gethui) == _0xdec({34,62,60,58,20,14,1,27},68) and gethui()) or CoreGui
-    local PlayerGui = game:GetService(_0xdec({252,223,219,184,173,189,165},172)).LocalPlayer:FindFirstChild(_0xdec({15,10,12,13,30,240,206,229,254},95))
+    local CoreGui = game:GetService(_0xdec({236,217,207,161,140,167,176},175))
+    local hui = (typeof(gethui) == _0xdec({116,108,78,68,90,92,83,45},18) and gethui()) or CoreGui
+    local PlayerGui = game:GetService(_0xdec({46,233,237,234,255,211,219},126)).LocalPlayer:FindFirstChild(_0xdec({130,181,129,158,139,135,187,118,99},210))
     local containers = { hui, CoreGui, PlayerGui }
     for _, container in ipairs(containers) do
         if container then
             for _, obj in ipairs(container:GetChildren()) do
-                if obj:IsA(_0xdec({193,250,210,194,203,219,251,182,163},146)) and (obj.Name:find(_0xdec({61,23,4,226,226,247,245,196},111)) or obj.Name:lower():find(_0xdec({46,2,19,23,17,26,234,233},92)) or obj:FindFirstChild(_0xdec({90,127,76,66},23)) or obj:FindFirstChild(_0xdec({99,82,44,45,63,32},52))) then
+                if obj:IsA(_0xdec({96,89,51,45,42,56,26,17,2},51)) and (obj.Name:find(_0xdec({99,89,70,32,36,49,55,6},49)) or obj.Name:lower():find(_0xdec({32,56,25,1,7,16,16,231},82)) or obj:FindFirstChild(_0xdec({64,117,114,76},13)) or obj:FindFirstChild(_0xdec({0,55,11,8,28,13},87))) then
                     pcall(function() obj:Destroy() end)
                 end
             end
@@ -958,19 +958,19 @@ if SharedStore[SCRIPT_KEY] then
 end
 local function safeNotify(rayfieldInst, options)
     pcall(function()
-        if rayfieldInst and type(rayfieldInst.Notify) == _0xdec({163,185,189,185,149,129,128,152},197) then
+        if rayfieldInst and type(rayfieldInst.Notify) == _0xdec({7,29,1,21,9,237,228,252},97) then
             rayfieldInst:Notify(options)
         end
     end)
 end
-local Logger = loadModule(_0xdec({236,212,206,155,206,182,160,188,164,241,169,131,148,157,100,122,33,122,104,69,94},159))
-local VectorUtil = loadModule(_0xdec({157,135,159,44,127,101,113,115,85,2,98,94,33,61,63,37,11,17,5,31,84,237,253,238,227},238))
+local Logger = loadModule(_0xdec({183,185,177,246,149,147,135,153,143,44,70,126,127,120,67,95,26,87,55,40,37},196))
+local VectorUtil = loadModule(_0xdec({188,164,190,203,158,134,144,108,116,33,67,121,64,94,94,74,106,50,36,56,117,14,28,17,2},207))
 local GameState = loadModule(_0xdec({222,198,216,237,168,180,182,174,145,137,129,137,46,79,110,123,120,119,95,83,77,37,105,34,32,61,22},173))
-local VehicleService = loadModule(_0xdec({110,86,72,29,88,36,38,62,33,57,17,25,94,46,26,238,228,247,247,199,250,213,197,200,172,175,182,244,141,157,142,131},29))
-local RouteService = loadModule(_0xdec({226,234,252,137,204,208,218,178,189,181,165,173,202,190,156,143,117,109,92,115,111,82,66,81,92,110,43,59,52,41},145))
-local MovementService = loadModule(_0xdec({192,200,162,231,188,179,175,146,130,145,156,115,40,67,122,106,70,71,84,86,75,21,40,38,45,11,10,21,89,18,240,237,230},179))
-local CustomerService = loadModule(_0xdec({147,149,141,218,143,102,120,103,113,124,67,94,27,120,55,58,36,56,51,0,30,32,31,243,254,230,245,248,138,199,199,216,181},224))
-local KeyService = loadModule(_0xdec({186,162,180,241,150,137,129,140,104,107,106,101,50,111,78,75,106,37,53,56,60,63,6,68,29,13,30,243},201))
+local VehicleService = loadModule(_0xdec({246,254,240,181,192,204,206,198,201,161,185,161,246,182,130,134,156,159,111,111,66,125,109,80,68,87,94,108,37,37,54,43},133))
+local RouteService = loadModule(_0xdec({99,101,125,10,77,87,91,49,60,42,36,46,75,57,29,12,244,226,221,240,238,213,195,210,221,145,170,184,181,174},16))
+local MovementService = loadModule(_0xdec({51,53,45,122,47,6,24,7,17,28,227,254,187,214,205,223,213,218,219,171,184,128,191,147,158,134,149,152,42,103,103,120,85},64))
+local CustomerService = loadModule(_0xdec({33,43,3,72,29,16,14,245,227,242,253,236,137,238,193,200,182,166,189,178,172,182,137,129,140,104,107,106,56,113,81,74,71},82))
+local KeyService = loadModule(_0xdec({66,74,92,105,62,49,41,20,0,19,18,13,170,199,246,227,242,205,221,192,212,167,174,252,181,149,134,155},49))
 MovementService.setDependencies({
     VehicleService = VehicleService,
     RouteService = RouteService,
@@ -980,27 +980,27 @@ CustomerService.setDependencies({
     GameState = GameState,
     Logger = Logger,
 })
-local Players = game:GetService(_0xdec({146,165,177,174,187,151,159},194))
-local ReplicatedStorage = game:GetService(_0xdec({182,142,130,149,105,100,111,97,121,71,121,69,87,77,39,42,49},228))
-local RunService = game:GetService(_0xdec({57,7,23,211,226,252,227,245,192,207},107))
-local VirtualInputManager = game:GetService(_0xdec({29,59,43,20,18,15,25,53,237,250,228,236,210,199,195,213,220,167,187},75))
-local Workspace = game:GetService(_0xdec({43,236,248,250,235,239,199,206,209},124))
+local Players = game:GetService(_0xdec({145,164,174,175,184,150,152},193))
+local ReplicatedStorage = game:GetService(_0xdec({38,30,242,229,249,244,255,209,201,215,233,181,167,189,183,186,129},116))
+local RunService = game:GetService(_0xdec({32,12,238,212,235,231,234,202,201,212},114))
+local VirtualInputManager = game:GetService(_0xdec({211,229,225,238,212,201,195,255,211,180,190,166,148,129,137,143,146,153,113},133))
+local Workspace = game:GetService(_0xdec({71,120,108,78,95,67,91,34,45},16))
 local LocalPlayer = Players.LocalPlayer
-local NavigationFolder = ReplicatedStorage:WaitForChild(_0xdec({208,205,197,219,212,161,183},157)):WaitForChild(_0xdec({93,123,87,65,72,87,73,45,36,60},19))
-local LanePathClientModule = NavigationFolder:FindFirstChild(_0xdec({254,216,174,162,158,180,168,139,169,157,145,154,104,121},178))
+local NavigationFolder = ReplicatedStorage:WaitForChild(_0xdec({61,30,16,236,225,242,234},112)):WaitForChild(_0xdec({200,236,226,242,197,200,196,222,209,171},134))
+local LanePathClientModule = NavigationFolder:FindFirstChild(_0xdec({142,168,190,178,142,132,152,155,185,109,97,106,120,105},194))
 local LanePathClient = LanePathClientModule and require(LanePathClientModule)
-local FindPathModule = NavigationFolder:WaitForChild(_0xdec({95,73,73,74,101,93,55,34},25))
+local FindPathModule = NavigationFolder:WaitForChild(_0xdec({253,171,167,180,135,191,145,132},187))
 local FindPathTable = require(FindPathModule)
 local rawFindPath = nil
-if LanePathClient and type(LanePathClient.FindLanePath) == _0xdec({0,24,26,24,246,224,255,249},102) then
+if LanePathClient and type(LanePathClient.FindLanePath) == _0xdec({234,230,244,194,220,198,217,211},140) then
     rawFindPath = LanePathClient.FindLanePath
-    Logger.log(_0xdec({4,48,46,22,8,4,0},74), _0xdec({47,11,31,29,47,231,249,252,216,206,192,213,217,202,229,175,188,180,143,141,140,130,152,96,43,97,108,67,68,75,70,79,37,63,61,52,38},99), _0xdec({66,77,92,37,40,39,40},49))
-elseif type(FindPathTable) == _0xdec({173,129,133,130,144},217) and type(FindPathTable.findPath) == _0xdec({121,83,67,87,79,43,38,62},31) then
+    Logger.log(_0xdec({109,75,71,113,81,47,57},35), _0xdec({29,57,49,3,61,21,15,234,202,252,254,251,203,216,147,217,174,166,161,179,190,144,142,150,217,115,114,109,118,121,80,89,87,77,83,42,52},81), _0xdec({71,78,33,42,53,36,45},52))
+elseif type(FindPathTable) == _0xdec({159,147,155,108,98},235) and type(FindPathTable.findPath) == _0xdec({114,110,76,74,68,94,81,43},20) then
     rawFindPath = FindPathTable.findPath
-    Logger.log(_0xdec({35,21,13,203,231,249,227},109), _0xdec({200,252,242,199,250,208,204,215,146,172,182,183,135,199,150,158,144,97,92,114,110,73,8,76,89,83,42,46,49,45,5,3,78,93,26,226,230,253,250,254,197,198,157},142), _0xdec({225,236,195,196,203,198,207},146))
-elseif type(FindPathTable) == _0xdec({213,207,175,171,187,191,178,138},179) then
+    Logger.log(_0xdec({120,92,50,2,60,48,20},54), _0xdec({213,243,207,204,255,215,201,172,159,179,187,140,130,192,147,149,109,110,65,121,107,78,13,87,84,44,39,53,52,42,0,8,83,82,231,233,227,250,255,197,200,217,144},147), _0xdec({254,225,248,193,204,195,196},141))
+elseif type(FindPathTable) == _0xdec({92,52,38,44,34,52,11,5},58) then
     rawFindPath = FindPathTable
-    Logger.log(_0xdec({148,128,158,166,152,148,112},218), _0xdec({52,16,238,227,222,244,232,203,254,208,218,211,163,237,183,180,140,135,149,148,138,96,104,51,50,71,73,67,90,95,37,40,57,112},114), _0xdec({32,47,2,11,10,5,14},83))
+    Logger.log(_0xdec({221,251,215,225,193,223,201},147), _0xdec({43,29,21,230,217,241,227,246,241,205,209,214,164,232,172,185,179,138,142,145,141,101,99,46,61,122,66,70,93,90,94,37,38,125},109), _0xdec({51,50,45,54,57,16,25},64))
 end
 local State = {
     running = true,
@@ -1022,8 +1022,8 @@ local Settings = {
     autoEnter = true,
     crimeAllowed = false,
     blockMilitaryBase = true,
-    customerMode = _0xdec({233,215,206,176,174,161,173,192,179,156,156,140},175),
-    speedMode = _0xdec({216,192,196,206,216,222,161,175,242,241,213,210,203,213,177,98,114,56},154),
+    customerMode = _0xdec({33,15,6,8,230,249,229,184,203,212,196,196},103),
+    speedMode = _0xdec({153,131,133,145,153,157,96,104,51,50,20,29,10,22,112,37,51,123},219),
     pickupDelay = 0.3,
     targetSpeed = 85,
     scanInterval = 0.5,
@@ -1042,18 +1042,18 @@ function State.shutdown()
     Settings.enabled = false
     releaseArrivalKey()
     fullyDestroy()
-    Logger.log(_0xdec({144,179,162,172,186,139},195), _0xdec({103,88,48,32,32,35,126,3,25,31,22,248,168,250,248,241,203,202,214,220,164,231,168,167,179,142,202,156,157,146,105,127,109},52), _0xdec({110,65,85,64},25))
+    Logger.log(_0xdec({242,209,220,194,216,169},161), _0xdec({157,182,174,138,154,133,216,153,115,97,120,98,2,92,94,91,81,36,40,54,62,65,14,29,25,16,164,230,247,244,207,213,215},206), _0xdec({236,195,219,222},155))
 end
 local function updateStats()
     pcall(function()
-        if State.statLabels.pickups and type(State.statLabels.pickups.Set) == _0xdec({201,195,211,167,191,187,182,142},175) then
-            pcall(function() State.statLabels.pickups:Set(_0xdec({215,231,246,247,214,218,194,130,159},135) .. tostring(State.stats.pickups)) end)
+        if State.statLabels.pickups and type(State.statLabels.pickups.Set) == _0xdec({27,241,229,241,237,201,200,192},125) then
+            pcall(function() State.statLabels.pickups:Set(_0xdec({114,64,83,92,75,53,63,105,122},34) .. tostring(State.stats.pickups)) end)
         end
-        if State.statLabels.deliveries and type(State.statLabels.deliveries.Set) == _0xdec({190,170,136,142,128,146,109,103},216) then
-            pcall(function() State.statLabels.deliveries:Set(_0xdec({245,221,211,175,187,177,169,139,140,131,205,222},177) .. tostring(State.stats.deliveries)) end)
+        if State.statLabels.deliveries and type(State.statLabels.deliveries.Set) == _0xdec({32,56,58,56,22,0,31,25},70) then
+            pcall(function() State.statLabels.deliveries:Set(_0xdec({104,86,86,40,62,42,36,52,1,24,72,89},44) .. tostring(State.stats.deliveries)) end)
         end
-        if State.statLabels.errors and type(State.statLabels.errors.Set) == _0xdec({117,111,79,75,91,95,82,42},19) then
-            pcall(function() State.statLabels.errors:Set(_0xdec({103,91,66,88,76,54,118,115},34) .. tostring(State.stats.errors)) end)
+        if State.statLabels.errors and type(State.statLabels.errors.Set) == _0xdec({7,29,1,21,9,237,228,252},97) then
+            pcall(function() State.statLabels.errors:Set(_0xdec({120,54,57,61,43,19,93,78},61) .. tostring(State.stats.errors)) end)
         end
     end)
 end
@@ -1074,7 +1074,7 @@ end
 local function pickupCustomer(model, customer)
     if not customer or not customer.part then return false end
     State.isPickingUp = true
-    Logger.log(_0xdec({106,40,43,36,35,45},58), _0xdec({133,187,162,171,143,134,141,157,149,109,109,49,123,106,85,89,91,86,39,59,126,121,112},196), _0xdec({92,82,37,37},53))
+    Logger.log(_0xdec({209,225,236,253,232,212},129), _0xdec({12,36,43,16,6,17,20,22,236,226,244,186,194,221,220,194,210,169,174,160,247,206,201},77), _0xdec({190,176,131,131},215))
     local primary = VehicleService.getPrimaryPart(model)
     if not primary then 
         State.isPickingUp = false
@@ -1086,14 +1086,14 @@ local function pickupCustomer(model, customer)
     primary.AssemblyAngularVelocity = Vector3.zero
     task.wait(Settings.pickupDelay or 0.3)
     local prompt = GameState.findCustomerPrompt(customer.part)
-    if prompt and typeof(fireproximityprompt) == _0xdec({251,209,197,209,205,169,168,160},157) then
+    if prompt and typeof(fireproximityprompt) == _0xdec({33,59,59,63,23,3,30,22},71) then
         pcall(function() fireproximityprompt(prompt) end)
     end
     local t0 = os.clock()
     repeat 
         task.wait(0.1)
         prompt = GameState.findCustomerPrompt(customer.part)
-        if prompt and typeof(fireproximityprompt) == _0xdec({140,132,150,156,114,100,123,117},234) and not GameState.isInMission() then
+        if prompt and typeof(fireproximityprompt) == _0xdec({126,106,72,78,64,82,45,39},24) and not GameState.isInMission() then
             pcall(function() fireproximityprompt(prompt) end)
         end
     until GameState.isInMission() or (os.clock() - t0 > 2.2)
@@ -1103,20 +1103,20 @@ local function pickupCustomer(model, customer)
     if GameState.isInMission() then
         State.stats.pickups = State.stats.pickups + 1
         updateStats()
-        Logger.log(_0xdec({215,231,246,247,214,218},135), _0xdec({7,63,22,31,22,20,230,237,253,182,255,203,202,192,221,165,163,238,163,185,139,131,146,148,154,39},87), _0xdec({237,208,207,208,223,178,187},158))
+        Logger.log(_0xdec({192,254,253,206,217,195},144), _0xdec({138,128,155,156,147,147,99,110,96,57,66,72,79,71,88,38,46,113,46,58,14,4,23,23,231,168},218), _0xdec({94,65,88,33,44,35,36},45))
         return true
     else
         local part = customer.part
         State.failedPickups[part] = (State.failedPickups[part] or 0) + 1
         if State.failedPickups[part] >= 2 then
             State.ignoredCustomers[part] = os.clock()
-            Logger.log(_0xdec({110,44,47,56,47,17},62), _0xdec({163,164,184,34,109,121,115,62,75,67,71,26,51,45,60,38,50,10,15,92,89,211,236,231,229,236,202,196,214,152,220,179,190,160,180,143,140,130,217,208,43},237), _0xdec({44,3,27,30},91))
+            Logger.log(_0xdec({159,191,190,143,158,130},207), _0xdec({116,17,11,111,50,52,0,75,28,22,244,167,252,240,239,211,197,223,220,145,230,158,191,178,146,153,153,153,153,37,111,102,105,85,71,66,83,79,106,101,124},58), _0xdec({253,240,234,241},138))
         end
     end
     return false
 end
 local function finishDestination(model, destination)
-    Logger.log(_0xdec({52,18,18,236,250,246,232,216},112), _0xdec({16,40,47,20,2,21,24,234,224,254,240,190,193,201,192,206,168,166,174,162,180,139,133,220,215,46},81), _0xdec({37,61,60,14},76))
+    Logger.log(_0xdec({98,72,88,82,52,44,34,46},38), _0xdec({135,189,164,169,141,136,147,159,151,107,107,51,126,68,91,91,95,83,37,63,59,54,14,73,64,91},198), _0xdec({206,192,211,211},167))
     MovementService.driveAlongNodes(model, destination, {
         rawFindPath = rawFindPath,
         speedMode = Settings.speedMode,
@@ -1168,9 +1168,9 @@ local function finishDestination(model, destination)
         State.cachedCustomer = nil
         State.lastCustomerScan = 0
         updateStats()
-        Logger.log(_0xdec({98,72,88,82,52,44,34,46},38), _0xdec({239,213,202,208,206,227,169,190,181,175,138,136,128,158,102,41,99,98,125,70,73,64,73,39,61,35,58,36,69},160), _0xdec({201,180,171,172,179,174,151},186))
+        Logger.log(_0xdec({133,173,163,191,171,129,153,139},193), _0xdec({218,238,199,207,195,152,220,169,160,164,183,135,157,149,147,222,118,121,112,121,68,91,92,80,72,40,39,43,120},149), _0xdec({189,160,191,128,143,130,139},206))
     else
-        Logger.log(_0xdec({58,224,224,250,236,196,218,214},126), _0xdec({56,12,225,233,225,186,197,205,195,223,203,161,185,171,249,148,142,131,144,147,118,126},119), _0xdec({79,94,52,35},56))
+        Logger.log(_0xdec({104,86,86,40,62,42,36,36},44), _0xdec({157,171,132,130,156,213,152,102,102,120,110,122,84,84,20,79,43,36,53,56,43,17},210), _0xdec({220,211,203,174},171))
     end
     task.wait(0.5)
 end
@@ -1220,33 +1220,36 @@ local function farmStep()
         task.wait(0.2)
     end
 end
-local Rayfield = loadstring(game:HttpGet(_0xdec({131,134,141,112,116,52,58,51,80,67,67,81,74,53,99,57,62,12,28,95,5,31,252,234,250,255,205,204},235)))()
-local function initMainHub()
-    local Window = Rayfield:CreateWindow({
-        Name = _0xdec({4,54,38,12,76,49,21,242,251,175,234,189,236,210,208,203,169,163,238,147,189,145,135},80),
-        LoadingTitle = _0xdec({249,213,195,171,233,146,184,173,150,204,187,143,99},173),
-        LoadingSubtitle = _0xdec({120,88,8,124,87,73,43},26),
+local Rayfield = loadstring(game:HttpGet(_0xdec({228,231,238,209,219,149,153,146,183,162,160,176,149,148,192,152,153,109,127,62,106,126,95,75,93,94,46,45},140)))()
+local function initMainHub(rf)
+    local lib = rf or Rayfield
+    State.running = true
+    SharedStore[SCRIPT_KEY] = State
+    local Window = lib:CreateWindow({
+        Name = _0xdec({77,65,95,71,21,126,44,57,34,120,35,70,37,13,25,240,224,244,183,216,196,222,222},25),
+        LoadingTitle = _0xdec({74,68,84,90,26,3,39,60,37,125,44,30,16},30),
+        LoadingSubtitle = _0xdec({165,183,245,143,130,158,158},199),
         ConfigurationSaving = { Enabled = false },
         KeySystem = false,
     })
-    local FarmTab = Window:CreateTab(_0xdec({36,8,2,26},98), 4483362458)
-    local TuningTab = Window:CreateTab(_0xdec({104,39,61,36,62,48,2,31},59), 4483362458)
-    local StatsTab = Window:CreateTab(_0xdec({45,241,237,231,233},126), 4483362458)
+    local FarmTab = Window:CreateTab(_0xdec({124,32,58,34},58), 4483362458)
+    local TuningTab = Window:CreateTab(_0xdec({214,233,231,238,200,198,200,197},133), 4483362458)
+    local StatsTab = Window:CreateTab(_0xdec({119,95,83,77,51},36), 4483362458)
     FarmTab:CreateToggle({
-        Name = _0xdec({199,248,224,244,130,239,209,197,211},134),
+        Name = _0xdec({229,222,198,214,224,129,175,167,177},164),
         CurrentValue = false,
-        Flag = _0xdec({110,67,73,43,8,39,42,20,8,3,16,14,240},47),
+        Flag = _0xdec({177,130,138,106,79,102,105,85,71,66,83,79,55},240),
         Callback = function(value)
             Settings.enabled = value
             State.cachedCustomer = nil
             releaseArrivalKey()
-            Logger.log(_0xdec({41,248,251,251,243,240},122), value and _0xdec({48,13,11,233,173,242,250,208,196,144,210,208,164,174,191,191,133},113) or _0xdec({74,103,109,79,7,72,84,78,46,106,53,49,44,7,15,24,30,230},11), _0xdec({131,159,158,144},234))
+            Logger.log(_0xdec({47,250,249,229,253,242},124), value and _0xdec({223,208,216,220,154,167,169,189,187,253,129,133,147,155,108,98,106},158) or _0xdec({61,246,254,254,184,249,199,223,217,155,166,160,163,182,188,137,137,151},124), _0xdec({86,40,43,59},63))
         end,
     })
     FarmTab:CreateToggle({
-        Name = _0xdec({55,17,232,228,229,185,227,213,199,216,217,227,229,241,143,190,136,153,145,159,34,70,98,115,123,87,95},118),
+        Name = _0xdec({141,191,182,142,159,207,181,143,109,102,119,57,15,7,121,84,82,55,47,53,120,16,20,9,17,9,241},204),
         CurrentValue = false,
-        Flag = _0xdec({131,181,167,184,185,162,134,157,151,136,99,105},192),
+        Flag = _0xdec({248,176,160,189,178,159,137,128,156,141,100,108},187),
         Callback = function(value)
             Settings.crimeAllowed = value
             State.cachedCustomer = nil
@@ -1254,9 +1257,9 @@ local function initMainHub()
         end,
     })
     FarmTab:CreateToggle({
-        Name = _0xdec({167,128,156,153,106,40,66,127,113,77,95,83,75,57,103,12,52,47,6,74,89,57,17,242,228,185,216,202,204,209,195,151},229),
+        Name = _0xdec({136,189,183,188,141,205,185,146,110,96,100,118,108,92,12,113,91,50,45,111,126,28,10,31,27,84,195,239,235,244,232,138},202),
         CurrentValue = true,
-        Flag = _0xdec({127,40,36,49,50,45,14,2,28,8,226,248,232,218,254,213,200},61),
+        Flag = _0xdec({0,37,63,52,53,40,5,31,19,245,233,253,239,223,197,216,215},66),
         Callback = function(value)
             Settings.blockMilitaryBase = value
             State.cachedCustomer = nil
@@ -1264,53 +1267,53 @@ local function initMainHub()
         end,
     })
     FarmTab:CreateDropdown({
-        Name = _0xdec({40,7,10,244,232,227,240,238,131,250,195,209,208,180,164,160,162},107),
-        Options = { _0xdec({3,45,32,46,4,27,27,86,41,246,226,226},69), _0xdec({40,8,21,9,231,250,228,183,206,204,207,216,207,177},102), _0xdec({164,136,135,143,34,91,113,99,119,75,75},230), _0xdec({206,201,202,222,213,165,180,186,245,155,145,133,132,136},157) },
-        CurrentOption = _0xdec({154,130,153,133,157,140,114,45,64,105,75,89},220),
-        Flag = _0xdec({204,227,238,208,196,223,220,178,151,188,188,179,145,131,133,129},143),
+        Name = _0xdec({154,149,148,154,154,145,102,120,49,72,109,79,66,70,82,54,48},217),
+        Options = { _0xdec({127,33,52,58,48,47,23,74,37,10,22,246},57), _0xdec({15,45,46,36,56,23,31,82,41,233,228,229,224,236},65), _0xdec({149,187,150,152,211,168,96,124,102,120,122},215), _0xdec({21,32,53,55,14,12,3,3,94,194,254,252,239,209},70) },
+        CurrentOption = _0xdec({47,17,4,10,224,255,231,186,245,218,198,198},105),
+        Flag = _0xdec({43,26,5,9,235,230,247,235,240,213,199,218,206,170,190,168},104),
         Callback = function(value)
-            Settings.customerMode = type(value) == _0xdec({215,203,211,212,218},163) and value[1] or value
+            Settings.customerMode = type(value) == _0xdec({69,89,93,42,40},49) and value[1] or value
             State.cachedCustomer = nil
             State.lastCustomerScan = 0
         end,
     })
     TuningTab:CreateSlider({
-        Name = _0xdec({219,252,220,139,225,220,161,181,173,189,252,177,139,149,145,138,117},150),
+        Name = _0xdec({4,49,47,126,54,9,18,8,226,224,175,196,252,192,194,199,202},73),
         Range = {500, 10000},
         Increment = 250,
-        Suffix = _0xdec({11,11,243,233,231},120),
+        Suffix = _0xdec({189,161,169,135,153},206),
         CurrentValue = Settings.maxSearchRadius,
-        Flag = _0xdec({230,211,193,147,162,175,167,191,139,184,144,156,150,115,126,71,119,75,77,85,69},171),
+        Flag = _0xdec({218,255,221,255,214,219,179,171,167,132,188,128,130,135,138,83,107,103,113,121,81},151),
         Callback = function(Value)
             Settings.maxSearchRadius = Value
         end,
     })
     TuningTab:CreateDropdown({
-        Name = _0xdec({56,227,251,176,196,238,192,201,215,154,140,167,171,179},123),
+        Name = _0xdec({247,218,176,233,131,167,187,128,136,211,183,110,108,106},180),
         Options = { 
-            _0xdec({168,151,148,34,33,35,34,59,5,97,82,66,104},237), 
-            _0xdec({148,188,136,138,156,154,101,99,46,61,41,22,15,17,117,94,62,100},214), 
-            _0xdec({230,204,172,184,165,248,247,222,221,209,219,79,104,104,62},181), 
-            _0xdec({156,132,139,231,233,157,182,166,197,191,131,159,100,108},173), 
-            _0xdec({210,237,236,210,194,217,155,142,160,189,190,170},145) 
+            _0xdec({137,176,181,193,192,220,195,216,36,70,115,97,9},204), 
+            _0xdec({6,42,62,56,14,4,11,17,92,171,191,164,189,191,235,204,204,146},68), 
+            _0xdec({45,245,227,225,238,129,128,151,134,152,228,134,179,161,201},126), 
+            _0xdec({114,122,97,125,127,43,12,12,91,209,249,245,242,250},67), 
+            _0xdec({198,249,224,238,206,197,143,250,212,169,162,166},133) 
         },
-        CurrentOption = _0xdec({86,122,78,72,94,84,91,33,108,123,111,84,77,79,59,28,252,162},20),
-        Flag = _0xdec({86,125,81,121,65,93,90,34,0,59,63,7},21),
+        CurrentOption = _0xdec({4,44,56,58,12,10,21,19,94,173,185,166,191,129,229,206,206,148},70),
+        Flag = _0xdec({91,126,84,126,68,94,39,45,29,56,58,0},24),
         Callback = function(value)
-            Settings.speedMode = type(value) == _0xdec({71,91,35,36,42},51) and value[1] or value
+            Settings.speedMode = type(value) == _0xdec({106,68,78,95,95},30) and value[1] or value
         end,
     })
     TuningTab:CreateButton({
-        Name = _0xdec({23,55,45,5,8,84,40,246,230,224,183,184,133,232,214,201,181,186,160,175,253,177,162},81),
+        Name = _0xdec({5,37,35,59,58,70,62,0,20,242,169,182,183,218,192,223,199,200,174,177,239,131,148},67),
         Callback = function() 
             State.shutdown() 
         end,
     })
-    State.statLabels.pickups = StatsTab:CreateLabel(_0xdec({59,27,26,235,242,254,230,166,131,154},107))
-    State.statLabels.deliveries = StatsTab:CreateLabel(_0xdec({9,49,55,11,31,21,5,23,224,255,169,186,145},77))
-    State.statLabels.errors = StatsTab:CreateLabel(_0xdec({137,161,168,142,154,156,204,221,52},204))
+    State.statLabels.pickups = StatsTab:CreateLabel(_0xdec({232,214,165,166,161,171,145,211,208,199},184))
+    State.statLabels.deliveries = StatsTab:CreateLabel(_0xdec({240,222,174,160,166,178,172,140,137,128,192,33,56},180))
+    State.statLabels.errors = StatsTab:CreateLabel(_0xdec({34,28,7,19,241,249,171,184,175},103))
     updateStats()
-    Logger.log(_0xdec({67,110,109,81,73,94},16), _0xdec({3,52,44,12,28,7,90,243,237,238,242,228},80), _0xdec({14,241,232,241,252,211,212},125))
+    Logger.log(_0xdec({58,9,4,10,224,225},105), _0xdec({108,37,63,61,43,22,73,2,18,31,225,245},63), _0xdec({198,201,160,169,180,171,172},181))
     task.spawn(function()
         while State.running do
             if Settings.enabled then
@@ -1318,7 +1321,7 @@ local function initMainHub()
                 if not ok then
                     State.stats.errors = State.stats.errors + 1
                     updateStats()
-                    Logger.log(_0xdec({100,71,54,56,54,55},55), tostring(err), _0xdec({187,151,158,156,136},222))
+                    Logger.log(_0xdec({197,228,215,223,215,212},150), tostring(err), _0xdec({160,190,161,181,147},197))
                     releaseArrivalKey()
                     task.wait(0.5)
                 end
@@ -1333,78 +1336,75 @@ local function initMainHub()
 end
 local isAuthed, savedKey = KeyService.checkSavedKey()
 if isAuthed then
-    Logger.log(_0xdec({48,231,240,195,238,237,209,201,222},123), _0xdec({170,141,150,214,139,97,121,123,127,73,66,74,21,90,49,37,60,120,44,18,2,6,26,229,236,177},225), _0xdec({179,178,173,182,185,144,153},192))
-    initMainHub()
+    Logger.log(_0xdec({128,183,160,179,158,157,129,153,110},203), _0xdec({136,175,168,248,169,131,159,157,157,107,108,116,55,120,87,67,94,26,50,60,32,36,60,3,14,83},195), _0xdec({233,212,203,204,211,206,183},154))
+    initMainHub(Rayfield)
 else
     local KeyWindow = Rayfield:CreateWindow({
-        Name = _0xdec({200,194,210,216,152,253,169,190,167,251,158,201,187,146,135,37,90,118,104,72,78,70,85,92,48,34,61,55},156),
-        LoadingTitle = _0xdec({50,229,254,174,198,229,208,222,212,213},121),
-        LoadingSubtitle = _0xdec({193,242,214,192,156,208,174,172,238,148,191,128,143,130,139},150),
+        Name = _0xdec({237,161,191,167,245,158,140,153,130,216,131,38,70,113,98,2,127,85,69,87,35,37,48,59,21,1,0,24},185),
+        LoadingTitle = _0xdec({214,193,210,146,234,185,180,186,176,177},157),
+        LoadingSubtitle = _0xdec({46,239,245,229,187,245,205,193,145,249,220,165,168,167,168},121),
         ConfigurationSaving = { Enabled = false },
         KeySystem = false,
     })
-    local KeyTab = KeyWindow:CreateTab(_0xdec({20,3,20,84,40,251,250,228,242,243},95), 4483362458)
+    local KeyTab = KeyWindow:CreateTab(_0xdec({128,183,160,192,180,151,134,136,102,103},203), 4483362458)
     local enteredKey = ""
     task.spawn(function()
         local success, link = KeyService.copyLink()
         if success then
             safeNotify(Rayfield, {
-                Title = _0xdec({109,72,77,27,17,48,35,35,59,8},38),
-                Content = _0xdec({0,49,23,7,93,19,239,227,175,253,248,221,139,222,208,174,172,238,182,179,147,131,148,156,223,114,98,52,120,78,64,64,85,81,36,62,55,123},87),
+                Title = _0xdec({217,252,217,135,253,204,207,183,175,188},146),
+                Content = _0xdec({3,52,16,2,94,30,16,238,172,248,255,216,136,195,223,211,175,235,177,182,144,142,139,145,220,119,101,49,123,115,79,93,86,84,35,59,52,118},84),
                 Duration = 6,
-                Image = 4483362458,
             })
         end
     end)
-    KeyTab:CreateSection(_0xdec({42,17,26,229,244,253,181,215,198,211,145,238,218,180,164,178,178,129,136,132,158,145,107},107))
+    KeyTab:CreateSection(_0xdec({57,28,229,232,231,232,130,226,213,206,158,147,169,161,179,135,129,140,151,137,109,100,124},120))
     KeyTab:CreateParagraph({
-        Title = _0xdec({155,188,168,138,198,134,152,150,36,93,119,107,73,65,71,86,93,55,35,62,54},204),
-        Content = _0xdec({137,145,230,153,188,190,194,130,149,142,222,105,101,125,113,1,64,78,69,29,38,46,55,55,64,6,27,1,19,238,235,229,241,252,199,193,216,194,226,170,191,167,183,128,136,211,142,110,40,118,121,104,86,11,81,85,41,55,44,58,61,17,14,80,114,77,168,173,219,235,199,199,144,222,202,229,165,189,250,152,135,154,132,221,102,121,125,110,83,66,92,21,20,0,62,35,52,116,48,68,84,26,236,237,176,244,241,200,220,223,223,181,173,239,162,181,129,203,145,145,101,100,101,101,115,74,68,69,22,53,117,99,116,11,3,26,4,18,94,241,228,246,186,198,205,193,211,207,165,191,183,189,192,147,129,158,153,109,42,120,118,63,82,69,81,27,43,39,32,34,42,69,14,28,2,161,234,234,250,242,211,133},184)
+        Title = _0xdec({124,93,75,43,105,39,59,55,67,60,20,10,22,224,228,247,250,214,192,223,217},43),
+        Content = _0xdec({148,130,147,238,169,173,239,189,184,157,203,158,144,110,108,46,125,125,80,10,83,93,90,40,109,53,46,22,6,29,22,10,236,239,242,246,205,209,143,213,210,180,162,183,189,192,147,129,213,133,108,127,99,56,124,74,68,68,89,45,40,34,51,127,111,94,93,90,206,248,234,248,189,205,223,146,208,174,231,183,186,169,145,202,147,138,144,113,126,113,105,2,1,115,67,76,41,103,5,115,65,9,1,18,93,231,228,255,233,204,194,218,208,156,183,162,180,248,188,142,136,151,144,114,102,121,121,106,11,38,0,20,97,24,46,37,41,1,75,6,17,229,167,233,240,242,198,216,208,204,218,162,237,160,180,137,140,158,215,151,107,44,103,114,68,8,70,88,77,49,63,114,59,15,31,78,23,25,239,229,230,182},165)
     })
     KeyTab:CreateButton({
-        Name = _0xdec({82,54,35,60,158,134,163,163,163,193,163,138,143,221,72,98,124,114,0,15,121,90,78,40,100,56,54,52,79},162),
+        Name = _0xdec({19,117,98,115,223,69,98,100,98,2,98,85,78,30,9,37,61,49,65,64,56,25,15,239,165,251,247,203,142},227),
         Callback = function()
             local success, link = KeyService.copyLink()
             if success then
                 safeNotify(Rayfield, {
-                    Title = _0xdec({117,32,53,115,9,24,27,27,19,16},62),
-                    Content = _0xdec({93,113,113,77,13,71,78,33,42,53,36,45,3,25,31,22,248,168,236,249,237,205,206,214,153,180,168,238,182,176,138,154,147,151,158,116,105,53},17),
+                    Title = _0xdec({12,43,44,124,48,19,2,12,26,235},71),
+                    Content = _0xdec({215,203,199,219,151,205,176,175,176,191,146,155,137,131,145,104,114,50,122,79,87,71,80,88,99,62,62,120,60,10,4,4,25,237,232,226,243,191},155),
                     Duration = 4,
-                    Image = 4483362458,
                 })
             else
                 safeNotify(Rayfield, {
-                    Title = _0xdec({154,143,137,128,144,159,119,99,126,118,63,99,95,70,84,48},217),
+                    Title = _0xdec({90,79,73,64,80,95,55,35,62,54,127,35,31,6,20,240},25),
                     Content = tostring(link),
                     Duration = 4,
-                    Image = 4483362458,
                 })
             end
         end,
     })
     KeyTab:CreateInput({
-        Name = _0xdec({90,72,89,81,73,98,29,63,60,59,11,76,92,90,202,237,246},31),
-        PlaceholderText = _0xdec({212,234,225,237,197,135,215,218,201,177,234,134,183,173,141,195,157,149,105,41,100,120,117,64,66,19,82,36,58,42,120,115,74},132),
+        Name = _0xdec({162,128,129,153,113,42,69,119,116,67,67,20,20,98,2,53,46},231),
+        PlaceholderText = _0xdec({68,122,81,93,85,23,71,42,57,33,122,54,7,29,29,83,237,229,249,185,212,200,197,208,210,227,162,180,170,186,200,195,218},20),
         RemoveTextAfterFocusLost = false,
         Callback = function(Text)
             enteredKey = Text
         end,
     })
     KeyTab:CreateButton({
-        Name = _0xdec({99,5,53,57,143,224,216,182,162,180,160,192,193,206,176,146,119,111,99},147),
+        Name = _0xdec({145,247,251,231,93,210,238,224,240,198,222,142,147,156,134,164,165,189,173},97),
         Callback = function()
             if #enteredKey == 0 then
                 safeNotify(Rayfield, {
-                    Title = _0xdec({225,212,193,159,149,180,167,175,135,132},170),
-                    Content = _0xdec({158,185,185,130,153,148,216,154,104,121,113,105,2,72,16,92,91,60,108,39,53,10,13,1,87},206),
+                    Title = _0xdec({38,17,2,162,218,233,228,234,192,193},109),
+                    Content = _0xdec({121,92,82,95,54,41,115,63,15,28,10,4,93,229,171,249,252,217,135,218,218,215,166,164,240},41),
                     Duration = 3,
                     Image = 4483362458,
                 })
                 return
             end
             safeNotify(Rayfield, {
-                Title = _0xdec({113,36,49,111,5,36,23,31,23,20},58),
-                Content = _0xdec({254,202,196,212,162,178,187,183,135,199,154,154,151,102,100,49,111,118,82,69,20,108,45,59,59,121,55,11,7,93,84,175},168),
+                Title = _0xdec({218,253,230,134,254,205,200,182,172,189},145),
+                Content = _0xdec({151,173,189,191,187,157,130,156,158,32,115,97,126,121,77,10,70,81,75,46,109,3,52,16,2,94,30,16,238,162,189,180},193),
                 Duration = 2,
                 Image = 4483362458,
             })
@@ -1412,21 +1412,37 @@ else
             if valid then
                 KeyService.saveKey(enteredKey)
                 safeNotify(Rayfield, {
-                    Title = _0xdec({255,198,217,162,173,188,165,252},172),
-                    Content = _0xdec({79,77,66,85,89,30,51,41,33,51,7,1,10,18,92,164,199,243,236,206,196,198,220,210,164,234,133,185,167,143,205,182,148,113,122,48,95,107,71,2,29,20},27),
-                    Duration = 3,
-                    Image = 4483362458,
+                    Title = _0xdec({59,26,21,30,225,248,225,184},104),
+                    Content = _0xdec({97,83,40,47,63,120,41,3,31,29,29,235,236,244,182,190,233,205,198,212,162,160,166,184,186,196,191,147,129,105,39,76,122,111,80,10,121,77,93,104,99,122},53),
+                    Duration = 2,
                 })
-                task.wait(1)
-                fullyDestroy()
-                task.wait(0.2)
-                initMainHub()
+                task.delay(0.4, function()
+                    pcall(function()
+                        if Rayfield and type(Rayfield.Destroy) == _0xdec({140,132,150,156,114,100,123,117},234) then
+                            Rayfield:Destroy()
+                        end
+                    end)
+                    local CoreGui = game:GetService(_0xdec({138,191,165,187,162,153,154},201))
+                    local hui = (typeof(gethui) == _0xdec({246,226,240,198,216,218,213,175},144) and gethui()) or CoreGui
+                    local PlayerGui = game:GetService(_0xdec({55,2,20,5,230,248,226},103)).LocalPlayer:FindFirstChild(_0xdec({42,237,233,246,243,239,227,222,219},122))
+                    for _, container in ipairs({ hui, CoreGui, PlayerGui }) do
+                        if container then
+                            for _, obj in ipairs(container:GetChildren()) do
+                                if obj:IsA(_0xdec({125,86,78,38,47,63,31,42,15},46)) and (obj.Name:find(_0xdec({68,124,93,77,91,92,44,35},22)) or obj.Name:lower():find(_0xdec({23,13,10,28,232,237,227,242},101)) or obj:FindFirstChild(_0xdec({116,33,46,32},57))) then
+                                    pcall(function() obj:Destroy() end)
+                                end
+                            end
+                        end
+                    end
+                    task.wait(0.2)
+                    local FreshRayfield = loadstring(game:HttpGet(_0xdec({205,216,199,202,178,242,224,249,174,141,153,155,140,115,41,99,112,114,86,5,67,89,70,32,36,49,55,6},165)))()
+                    initMainHub(FreshRayfield)
+                end)
             else
                 safeNotify(Rayfield, {
-                    Title = _0xdec({4,58,45,3,5,25,19,94,209,227,248,255,207},77),
-                    Content = _0xdec({96,84,41,44,62,119,55,22,76,26,20,247,233,227,255,249,132,196,192,153,165,191,190,188,174,134,142,223,216,175,106,104,117,104,71,9,68,69,71,101,45,52,59,8,6,65},52),
+                    Title = _0xdec({198,248,235,197,199,219,221,224,147,161,190,185,141},143),
+                    Content = _0xdec({155,185,182,129,133,210,144,115,39,103,123,106,66,70,88,92,31,41,63,116,62,26,25,25,5,27,225,162,179,202,205,205,206,197,216,228,191,160,160,192,134,137,148,149,109,36},207),
                     Duration = 4,
-                    Image = 4483362458,
                 })
             end
         end,
