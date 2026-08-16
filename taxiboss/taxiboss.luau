@@ -122,6 +122,92 @@ local EMBEDDED_MODULES = {
 
         return GameState
     end,
+
+    ["src/adapters/VehicleService.luau"] = function()
+        local ReplicatedStorage = game:GetService("ReplicatedStorage")
+        local VehicleService = {}
+
+        function VehicleService.getPrimaryPart(model)
+            if not model then return nil end
+            return model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+        end
+
+        function VehicleService.getBottomOffset(model)
+            if not model then return 1.2 end
+            local primary = VehicleService.getPrimaryPart(model)
+            if not primary then return 1.2 end
+
+            local lowestY = math.huge
+            for _, p in ipairs(model:GetDescendants()) do
+                if p:IsA("BasePart") then
+                    local bottom = p.Position.Y - (p.Size.Y / 2)
+                    if bottom < lowestY then lowestY = bottom end
+                end
+            end
+
+            if lowestY ~= math.huge then
+                local diff = primary.Position.Y - lowestY
+                return math.clamp(diff + 0.15, 0.6, 4.0)
+            end
+            return 1.2
+        end
+
+        function VehicleService.getDimensions(model)
+            if not model then return 7.5, 10 end
+            local rawSize = model:GetExtentsSize()
+            local height = math.ceil(rawSize.Y) + 2
+            local maxHorizontal = math.max(rawSize.X, rawSize.Z)
+            local radius = math.ceil(maxHorizontal / 2) + 2.5
+            return math.clamp(radius, 6, 22), math.clamp(height, 4, 12)
+        end
+
+        function VehicleService.getEffectiveSpeed(model, mode, customLimit)
+            local carMaxSpeed = 351
+            if model then
+                carMaxSpeed = tonumber(model:GetAttribute("maxSpeed") or model:GetAttribute("MaxSpeed")) or 351
+            end
+
+            local selectedMode = mode or "Balanced (55% Max)"
+            if selectedMode == "Eco (35% Max)" then
+                return math.floor(carMaxSpeed * 0.35)
+            elseif selectedMode == "Balanced (55% Max)" then
+                return math.floor(carMaxSpeed * 0.55)
+            elseif selectedMode == "Sport (80% Max)" then
+                return math.floor(carMaxSpeed * 0.80)
+            elseif selectedMode == "100% Max Speed" then
+                return carMaxSpeed
+            elseif selectedMode == "Custom Limit" then
+                return math.min(customLimit or 85, carMaxSpeed)
+            end
+            return math.floor(carMaxSpeed * 0.55)
+        end
+
+        function VehicleService.setCollision(model, canCollide)
+            if not model then return end
+            for _, part in ipairs(model:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = canCollide
+                end
+            end
+        end
+
+        function VehicleService.enterVehicle(gameStateOverride)
+            local gs = gameStateOverride or (loadModule and loadModule("src/adapters/GameState.luau"))
+            local vehiclesFolder = ReplicatedStorage:FindFirstChild("Vehicles")
+            if not vehiclesFolder then return false end
+            local getNearestSpot = vehiclesFolder:FindFirstChild("GetNearestSpot")
+            local enterRemote = vehiclesFolder:FindFirstChild("EnterVehicleEvent")
+            local carId = gs and gs.valueOf and gs.valueOf("carId", nil)
+
+            if getNearestSpot and carId then pcall(function() getNearestSpot:InvokeServer(carId) end) end
+            task.wait(0.3)
+            if enterRemote then pcall(function() enterRemote:InvokeServer() end) end
+            task.wait(0.2)
+            return (gs and gs.getVehicle and gs.getVehicle() or nil) ~= nil
+        end
+
+        return VehicleService
+    end,
 }
 
 local function loadModule(relPath)
@@ -186,6 +272,7 @@ end
 local Logger = loadModule("src/utils/Logger.luau")
 local VectorUtil = loadModule("src/utils/VectorUtil.luau")
 local GameState = loadModule("src/adapters/GameState.luau")
+local VehicleService = loadModule("src/adapters/VehicleService.luau")
 
 local function getSharedStore()
     local ok, globals = pcall(function() return getscriptglobals() end)
@@ -287,26 +374,6 @@ local function updateStats()
     if State.statLabels.errors then State.statLabels.errors:Set("Errors: " .. State.stats.errors) end
 end
 
-local function getCarBottomOffset(model)
-    if not model then return 1.2 end
-    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
-    if not primary then return 1.2 end
-
-    local lowestY = math.huge
-    for _, p in ipairs(model:GetDescendants()) do
-        if p:IsA("BasePart") then
-            local bottom = p.Position.Y - (p.Size.Y / 2)
-            if bottom < lowestY then lowestY = bottom end
-        end
-    end
-
-    if lowestY ~= math.huge then
-        local diff = primary.Position.Y - lowestY
-        return math.clamp(diff + 0.15, 0.6, 4.0)
-    end
-    return 1.2
-end
-
 local function getGroundedPosition(targetPos, model)
     local raycastParams = RaycastParams.new()
     raycastParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -330,7 +397,7 @@ local function getGroundedPosition(targetPos, model)
     local rayOrigin = Vector3.new(targetPos.X, targetPos.Y + 50, targetPos.Z)
     local result = Workspace:Raycast(rayOrigin, Vector3.new(0, -150, 0), raycastParams)
 
-    local offset = getCarBottomOffset(model)
+    local offset = VehicleService.getBottomOffset(model)
 
     if result then
         return Vector3.new(targetPos.X, result.Position.Y + offset, targetPos.Z)
@@ -464,20 +531,6 @@ local function getCustomer(root)
     return scanForCustomer(root)
 end
 
-local function enterVehicle()
-    local vehiclesFolder = ReplicatedStorage:FindFirstChild("Vehicles")
-    if not vehiclesFolder then return false end
-    local getNearestSpot = vehiclesFolder:FindFirstChild("GetNearestSpot")
-    local enterRemote = vehiclesFolder:FindFirstChild("EnterVehicleEvent")
-    local carId = GameState.valueOf("carId", nil)
-
-    if getNearestSpot and carId then pcall(function() getNearestSpot:InvokeServer(carId) end) end
-    task.wait(0.3)
-    if enterRemote then pcall(function() enterRemote:InvokeServer() end) end
-    task.wait(0.2)
-    return GameState.getVehicle() ~= nil
-end
-
 local function fetchRoadPath(startPos, targetPos)
     local rawNodes = {}
     if not rawFindPath then 
@@ -525,40 +578,8 @@ local function fetchRoadPath(startPos, targetPos)
     return waypoints
 end
 
-local function getEffectiveSpeed(model)
-    local carMaxSpeed = 351
-    if model then
-        carMaxSpeed = tonumber(model:GetAttribute("maxSpeed") or model:GetAttribute("MaxSpeed")) or 351
-    end
-
-    local mode = Settings.speedMode or "Balanced (55% Max)"
-
-    if mode == "Eco (35% Max)" then
-        return math.floor(carMaxSpeed * 0.35)
-    elseif mode == "Balanced (55% Max)" then
-        return math.floor(carMaxSpeed * 0.55)
-    elseif mode == "Sport (80% Max)" then
-        return math.floor(carMaxSpeed * 0.80)
-    elseif mode == "100% Max Speed" then
-        return carMaxSpeed
-    elseif mode == "Custom Limit" then
-        return math.min(Settings.targetSpeed or 85, carMaxSpeed)
-    end
-
-    return math.floor(carMaxSpeed * 0.55)
-end
-
-local function getCarDimensions(model)
-    if not model then return 7.5, 10 end
-    local rawSize = model:GetExtentsSize()
-    local height = math.ceil(rawSize.Y) + 2
-    local maxHorizontal = math.max(rawSize.X, rawSize.Z)
-    local radius = math.ceil(maxHorizontal / 2) + 2.5
-    return math.clamp(radius, 6, 22), math.clamp(height, 4, 12)
-end
-
 local function getBypassWaypoints(startPos, endPos, model)
-    local agentRadius, agentHeight = getCarDimensions(model)
+    local agentRadius, agentHeight = VehicleService.getDimensions(model)
     local dynamicSpacing = math.clamp(agentRadius * 1.3, 10, 18)
 
     local path = PathfindingService:CreatePath({
@@ -576,18 +597,14 @@ local function getBypassWaypoints(startPos, endPos, model)
 end
 
 local function driveAlongNodes(model, targetPart)
-    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    local primary = VehicleService.getPrimaryPart(model)
     if not primary or not targetPart then return false end
 
     Logger.log("Route", "Starting route", "info")
     local waypoints = fetchRoadPath(primary.Position, targetPart.Position)
     State.isNavigating = true
 
-    for _, part in ipairs(model:GetDescendants()) do
-        if part:IsA("BasePart") then
-            part.CanCollide = false
-        end
-    end
+    VehicleService.setCollision(model, false)
 
     local currentSpeed = 20
     local currentIndex = 1
@@ -602,7 +619,7 @@ local function driveAlongNodes(model, targetPart)
         local isLastNode = (currentIndex == #waypoints)
         local groundedTarget = getGroundedPosition(nodePos, model)
         
-        local maxTargetSpeed = getEffectiveSpeed(model)
+        local maxTargetSpeed = VehicleService.getEffectiveSpeed(model, Settings.speedMode, Settings.targetSpeed)
         local threshold = isLastNode and 3.0 or math.clamp(maxTargetSpeed * 0.08, 4.0, 15.0)
 
         local flatCurrent = Vector3.new(currentPos.X, 0, currentPos.Z)
@@ -699,7 +716,7 @@ local function pickupCustomer(model, customer)
     State.isPickingUp = true
     Logger.log("Pickup", "Подъезжаем к клиенту...", "info")
 
-    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    local primary = VehicleService.getPrimaryPart(model)
     if not primary then 
         State.isPickingUp = false
         return false 
@@ -753,7 +770,7 @@ local function finishDestination(model, destination)
     Logger.log("Delivery", "Approaching destination", "info")
     driveAlongNodes(model, destination)
 
-    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    local primary = VehicleService.getPrimaryPart(model)
     local originalAnchored = primary and primary.Anchored or false
 
     local function cleanupAnchor()
@@ -822,7 +839,7 @@ local function farmStep()
     end
 
     if humanoid.SeatPart == nil and Settings.autoEnter then
-        enterVehicle()
+        VehicleService.enterVehicle(GameState)
         task.wait(0.2)
         return
     end
