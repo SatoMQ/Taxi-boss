@@ -27,7 +27,7 @@ local function fullyDestroy()
     for _, container in ipairs(containers) do
         if container then
             for _, obj in ipairs(container:GetChildren()) do
-                if obj:IsA("ScreenGui") and (obj.Name:find("Rayfield") or obj:FindFirstChild("Main") or obj:FindFirstChild("Window")) then
+                if obj:IsA("ScreenGui") and (obj.Name:find("Rayfield") or obj.Name:lower():find("rayfield") or obj:FindFirstChild("Main") or obj:FindFirstChild("Window")) then
                     pcall(function() obj:Destroy() end)
                 end
             end
@@ -40,6 +40,14 @@ end
 if SharedStore[SCRIPT_KEY] then
     fullyDestroy()
     task.wait(0.5)
+end
+
+local function safeNotify(rayfieldInst, options)
+    pcall(function()
+        if rayfieldInst and type(rayfieldInst.Notify) == "function" then
+            rayfieldInst:Notify(options)
+        end
+    end)
 end
 
 -- Initialize Module Dependencies
@@ -493,7 +501,7 @@ else
     task.spawn(function()
         local success, link = KeyService.copyLink()
         if success then
-            Rayfield:Notify({
+            safeNotify(Rayfield, {
                 Title = "Key System",
                 Content = "Work.ink key link copied to clipboard!",
                 Duration = 6,
@@ -513,14 +521,14 @@ else
         Callback = function()
             local success, link = KeyService.copyLink()
             if success then
-                Rayfield:Notify({
+                safeNotify(Rayfield, {
                     Title = "Key System",
                     Content = "Link successfully copied to clipboard!",
                     Duration = 4,
                     Image = 4483362458,
                 })
             else
-                Rayfield:Notify({
+                safeNotify(Rayfield, {
                     Title = "Connection Error",
                     Content = tostring(link),
                     Duration = 4,
@@ -543,7 +551,7 @@ else
         Name = "🔑 Verify & Enter",
         Callback = function()
             if #enteredKey == 0 then
-                Rayfield:Notify({
+                safeNotify(Rayfield, {
                     Title = "Key System",
                     Content = "Please enter a key token!",
                     Duration = 3,
@@ -552,7 +560,7 @@ else
                 return
             end
 
-            Rayfield:Notify({
+            safeNotify(Rayfield, {
                 Title = "Key System",
                 Content = "Verifying token with Work.ink...",
                 Duration = 2,
@@ -562,7 +570,7 @@ else
             local valid = KeyService.verifyKey(enteredKey)
             if valid then
                 KeyService.saveKey(enteredKey)
-                Rayfield:Notify({
+                safeNotify(Rayfield, {
                     Title = "Success!",
                     Content = "Token verified! Launching Taxi Boss Hub...",
                     Duration = 3,
@@ -573,7 +581,7 @@ else
                 task.wait(0.2)
                 initMainHub()
             else
-                Rayfield:Notify({
+                safeNotify(Rayfield, {
                     Title = "Invalid Token",
                     Content = "Token is invalid or expired. Please try again.",
                     Duration = 4,
