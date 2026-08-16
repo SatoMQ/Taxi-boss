@@ -1,0 +1,895 @@
+--!nocheck
+-- Taxi Boss Hybrid Auto Farm (OpenSource Delivery Logic v17.3 RESTORED & FIXED)
+
+local SCRIPT_KEY = "TaxiBoss_HybridFarm_v17_Fix"
+
+local EMBEDDED_MODULES = {
+    ["src/utils/Logger.luau"] = function()
+        local Logger = {}
+        function Logger.log(tag, message, level)
+            local tagText = tostring(tag or "System")
+            local levelName = tostring(level or "info")
+            local icons = { info = "ℹ️", success = "✅", warn = "⚠️", error = "❌" }
+            local icon = icons[levelName] or "ℹ️"
+            print(string.format("[%s] %s %s", tagText, icon, tostring(message)))
+        end
+        return Logger
+    end,
+
+    ["src/utils/VectorUtil.luau"] = function()
+        local VectorUtil = {}
+        function VectorUtil.extractVector3(item)
+            if typeof(item) == "Vector3" then return item end
+            if typeof(item) == "CFrame" then return item.Position end
+            if typeof(item) == "Instance" and item:IsA("BasePart") then return item.Position end
+            if typeof(item) == "table" then
+                local px = item.x or item.X
+                local pz = item.y or item.Y
+                local py = item.z or item.Z
+                if type(px) == "number" and type(py) == "number" and type(pz) == "number" then
+                    return Vector3.new(px, py, pz)
+                end
+            end
+            return nil
+        end
+        return VectorUtil
+    end,
+}
+
+local function loadModule(relPath)
+    -- 1. Studio / Rojo DataModel
+    if typeof(script) == "Instance" and script.Parent then
+        local current = script.Parent
+        for segment in string.gmatch(relPath, "[^/]+") do
+            segment = segment:gsub("%.luau$", ""):gsub("%.lua$", "")
+            current = current and current:FindFirstChild(segment)
+        end
+        if current and current:IsA("ModuleScript") then
+            return require(current)
+        end
+    end
+
+    -- 2. Executor filesystem (readfile / loadfile / loadstring)
+    if typeof(readfile) == "function" and typeof(loadstring) == "function" then
+        local searchPaths = {
+            relPath,
+            "taxiboss/" .. relPath,
+            "src/utils/" .. (relPath:match("[^/]+$") or ""),
+        }
+        for _, path in ipairs(searchPaths) do
+            local ok, content = pcall(readfile, path)
+            if ok and typeof(content) == "string" and #content > 0 then
+                local loadOk, fn = pcall(loadstring, content)
+                if loadOk and typeof(fn) == "function" then
+                    local runOk, result = pcall(fn)
+                    if runOk and result ~= nil then
+                        return result
+                    end
+                end
+            end
+        end
+    end
+
+    if typeof(loadfile) == "function" then
+        local searchPaths = {
+            relPath,
+            "taxiboss/" .. relPath,
+        }
+        for _, path in ipairs(searchPaths) do
+            local ok, fn = pcall(loadfile, path)
+            if ok and typeof(fn) == "function" then
+                local runOk, result = pcall(fn)
+                if runOk and result ~= nil then
+                    return result
+                end
+            end
+        end
+    end
+
+    -- 3. Embedded fallback for standalone execution
+    if EMBEDDED_MODULES[relPath] then
+        return EMBEDDED_MODULES[relPath]()
+    end
+
+    error(string.format("Failed to load module '%s'", relPath))
+end
+
+local Logger = loadModule("src/utils/Logger.luau")
+local VectorUtil = loadModule("src/utils/VectorUtil.luau")
+
+
+
+local function getSharedStore()
+    local ok, globals = pcall(function() return getscriptglobals() end)
+    if ok and typeof(globals) == "table" and globals.shared then return globals.shared end
+    return _G
+end
+
+local SharedStore = getSharedStore()
+
+local function fullyDestroy()
+    if type(SharedStore[SCRIPT_KEY]) == "table" then
+        SharedStore[SCRIPT_KEY].running = false
+    end
+    
+    local PlayerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+    for _, obj in ipairs(PlayerGui:GetChildren()) do
+        if obj:IsA("ScreenGui") and (obj.Name == "Rayfield" or obj:FindFirstChild("Main") or obj:FindFirstChild("Window")) then
+            pcall(function() obj:Destroy() end)
+        end
+    end
+    
+    SharedStore[SCRIPT_KEY] = nil
+    Logger.log("System", "Script fully unloaded from memory", "warn")
+end
+
+if SharedStore[SCRIPT_KEY] then
+    fullyDestroy()
+    task.wait(1)
+end
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local Workspace = game:GetService("Workspace")
+local PathfindingService = game:GetService("PathfindingService")
+
+local LocalPlayer = Players.LocalPlayer
+
+local NavigationFolder = ReplicatedStorage:WaitForChild("Minimap"):WaitForChild("Navigation")
+local FindPathModule = NavigationFolder:WaitForChild("FindPath")
+local FindPathTable = require(FindPathModule)
+
+local rawFindPath = nil
+if type(FindPathTable) == "table" and type(FindPathTable.findPath) == "function" then
+    rawFindPath = FindPathTable.findPath
+elseif type(FindPathTable) == "function" then
+    rawFindPath = FindPathTable
+end
+
+local State = {
+    running = true,
+    arrivalKeyDown = false,
+    isNavigating = false,
+    isPickingUp = false,
+    lastCustomerScan = 0,
+    lastDeliveryTime = 0,
+    cachedCustomer = nil,
+    ignoredCustomers = {},
+    failedPickups = {},
+    stats = { pickups = 0, deliveries = 0, errors = 0 },
+    statLabels = {},
+}
+
+SharedStore[SCRIPT_KEY] = State
+
+local Settings = {
+    debug = true,
+    enabled = false,
+    autoEnter = true,
+    crimeAllowed = false,
+    customerMode = "Fastest Trip",
+    speedMode = "Balanced (55% Max)",
+    pickupDelay = 0.3,
+    targetSpeed = 85,
+    scanInterval = 0.5,
+    orderCooldown = 1.0,
+    arrivalTimeout = 7,
+    maxSearchRadius = 3000,
+    autoExpandRadius = true,
+}
+
+local function releaseArrivalKey()
+    if not State.arrivalKeyDown then return end
+    State.arrivalKeyDown = false
+    pcall(function() VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.LeftShift, false, game) end)
+end
+
+function State.shutdown()
+    State.running = false
+    Settings.enabled = false
+    releaseArrivalKey()
+    fullyDestroy()
+end
+
+local function updateStats()
+    if State.statLabels.pickups then State.statLabels.pickups:Set("Pickups: " .. State.stats.pickups) end
+    if State.statLabels.deliveries then State.statLabels.deliveries:Set("Deliveries: " .. State.stats.deliveries) end
+    if State.statLabels.errors then State.statLabels.errors:Set("Errors: " .. State.stats.errors) end
+end
+
+local function valueOf(name, fallback)
+    local vars = LocalPlayer:FindFirstChild("variables")
+    local obj = vars and vars:FindFirstChild(name)
+    if obj then 
+        local ok, val = pcall(function() return obj.Value end) 
+        if ok then return val end 
+    end
+    return fallback
+end
+
+local function isInMission() 
+    return valueOf("inMission", false) == true 
+end
+
+local function characterParts()
+    local character = LocalPlayer.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid") or nil
+    local root = character and character:FindFirstChild("HumanoidRootPart") or nil
+    return character, humanoid, root
+end
+
+local function getVehicle()
+    local _, humanoid = characterParts()
+    local seat = humanoid and humanoid.SeatPart or nil
+    if seat then
+        local candidate = seat.Parent and seat.Parent.Parent or nil
+        local vehicles = Workspace:FindFirstChild("Vehicles")
+        if candidate and candidate:IsA("Model") and vehicles and candidate:IsDescendantOf(vehicles) then
+            return candidate
+        end
+    end
+    local vehicles = Workspace:FindFirstChild("Vehicles")
+    if not vehicles then return nil end
+    for _, item in ipairs(vehicles:GetDescendants()) do
+        if item:IsA("ObjectValue") and item.Name == "Player" and item.Value == LocalPlayer then
+            return item:FindFirstAncestorOfClass("Model")
+        end
+    end
+    return nil
+end
+
+local function destinationPart()
+    local markers = Workspace:FindFirstChild("ParkingMarkers")
+    return markers and markers:FindFirstChild("destinationPart") or nil
+end
+
+local function findCustomerPrompt(part)
+    if not part then return nil end
+    local client = part:FindFirstChild("Client")
+    local promptPart = client and client:FindFirstChild("PromptPart") or nil
+    local prompt = promptPart and promptPart:FindFirstChild("CustomerPrompt") or nil
+    if prompt and prompt:IsA("ProximityPrompt") then return prompt end
+    return part:FindFirstChildWhichIsA("ProximityPrompt", true)
+end
+
+local function getVehicleSeats()
+    local character = LocalPlayer.Character
+    if not character then return 4 end
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if not humanoid or not humanoid.SeatPart then return 4 end
+    
+    local carModel = humanoid.SeatPart:FindFirstAncestorOfClass("Model")
+    if not carModel then return 4 end
+
+    local seats = 0
+    for _, desc in ipairs(carModel:GetDescendants()) do
+        if desc:IsA("Seat") and not desc:IsA("VehicleSeat") then
+            seats = seats + 1
+        end
+    end
+    return seats > 0 and seats or (tonumber(carModel:GetAttribute("Seats")) or 4)
+end
+
+local function getGroundedPosition(targetPos, model)
+    local raycastParams = RaycastParams.new()
+    raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+    raycastParams.IgnoreWater = true
+    if model then
+        raycastParams.FilterDescendantsInstances = { model }
+    end
+
+    local rayOrigin = Vector3.new(targetPos.X, targetPos.Y + 50, targetPos.Z)
+    local result = Workspace:Raycast(rayOrigin, Vector3.new(0, -150, 0), raycastParams)
+
+    local offset = 2.8
+    if model then
+        local sizeY = model:GetExtentsSize().Y
+        offset = math.clamp((sizeY / 2) + 0.5, 2.5, 6.0)
+    end
+
+    if result then
+        return Vector3.new(targetPos.X, result.Position.Y + offset, targetPos.Z)
+    end
+    return targetPos + Vector3.new(0, offset, 0)
+end
+
+local function customerCandidate(item, root, overrideMaxRadius)
+    if not root or not item or not item:IsA("BasePart") then return nil end
+
+    if State.ignoredCustomers[item] and (os.clock() - State.ignoredCustomers[item] < 15) then
+        return nil
+    end
+
+    local destValue = item:FindFirstChild("destination")
+    if not destValue or not destValue:IsA("CFrameValue") then return nil end
+
+    local prompt = findCustomerPrompt(item)
+
+    local isTaken = item:GetAttribute("Taken") or item:GetAttribute("InService")
+    if isTaken then return nil end
+
+    local customerType = tostring(item:GetAttribute("Type") or item:GetAttribute("MissionType") or "")
+    local isCrime = (customerType == "wanted" or customerType == "Criminal")
+    if not Settings.crimeAllowed and isCrime then return nil end
+
+    local availableSeats = getVehicleSeats()
+    local groupSize = tonumber(item:GetAttribute("GroupSize") or item:GetAttribute("Seats")) or 1
+    if groupSize > availableSeats then
+        if Settings.debug then 
+            Logger.log("ScanDebug", string.format("Пропущен: Группа %d чел., а мест %d", groupSize, availableSeats), "warn") 
+        end
+        return nil
+    end
+
+    local itemPos = item.Position
+    local pickupDistance = (itemPos - root.Position).Magnitude
+    local maxRadius = overrideMaxRadius or Settings.maxSearchRadius or 3000
+    
+    if pickupDistance > maxRadius then return nil end
+
+    local tripDistance = 0
+    if destValue.Value then
+        tripDistance = (itemPos - destValue.Value.Position).Magnitude
+    end
+
+    local rating = tonumber(item:GetAttribute("Rating") or item:GetAttribute("Stars")) or 1.0
+    local score = pickupDistance
+    local mode = Settings.customerMode or "Fastest Trip"
+    
+    if mode == "Nearest Pickup" then 
+        score = pickupDistance
+    elseif mode == "Best Rating" then 
+        score = pickupDistance - (rating * 450)
+    elseif mode == "Smallest Group" then 
+        score = (groupSize * 100000) + pickupDistance
+    elseif mode == "Fastest Trip" then
+        local effectiveTrip = (tripDistance > 0) and tripDistance or 5000
+        score = effectiveTrip + (pickupDistance * 0.05)
+    end
+
+    return { 
+        part = item, 
+        prompt = prompt,
+        destinationCFrame = destValue.Value,
+        score = score, 
+        isCrime = isCrime,
+        rating = rating,
+        groupSize = groupSize,
+        distance = pickupDistance 
+    }
+end
+
+local function scanForCustomer(root)
+    local folder = Workspace:FindFirstChild("NewCustomers") or Workspace:FindFirstChild("Customers")
+    if not folder then 
+        Logger.log("ScanError", "Папка клиентов НЕ найдена в Workspace!", "error")
+        return nil 
+    end
+
+    local preferredRadius = Settings.maxSearchRadius or 3000
+    local best = nil
+    local scannedCount = 0
+
+    for _, desc in ipairs(folder:GetDescendants()) do
+        if desc:IsA("BasePart") and desc:FindFirstChild("destination") then
+            scannedCount = scannedCount + 1
+            local candidate = customerCandidate(desc, root, preferredRadius)
+            if candidate and (best == nil or candidate.score < best.score) then
+                best = candidate
+            end
+        end
+    end
+
+    if not best and Settings.autoExpandRadius ~= false then
+        for _, desc in ipairs(folder:GetDescendants()) do
+            if desc:IsA("BasePart") and desc:FindFirstChild("destination") then
+                local candidate = customerCandidate(desc, root, 999999)
+                if candidate and (best == nil or candidate.score < best.score) then
+                    best = candidate
+                end
+            end
+        end
+    end
+
+    if best then
+        Logger.log("Target", string.format("Найден клиент! Дистанция: %.0f studs | Рейтинг: %.1f★ | Группа: %d чел.", 
+            best.distance, best.rating, best.groupSize), "success")
+    end
+
+    State.cachedCustomer = best
+    State.lastCustomerScan = os.clock()
+    return best
+end
+
+local function getCustomer(root)
+    local cached = State.cachedCustomer
+    if cached and cached.part and cached.part.Parent and not State.ignoredCustomers[cached.part] then 
+        return cached 
+    end
+    if os.clock() - State.lastCustomerScan < Settings.scanInterval then 
+        return nil 
+    end
+    return scanForCustomer(root)
+end
+
+local function enterVehicle()
+    local vehiclesFolder = ReplicatedStorage:FindFirstChild("Vehicles")
+    if not vehiclesFolder then return false end
+    local getNearestSpot = vehiclesFolder:FindFirstChild("GetNearestSpot")
+    local enterRemote = vehiclesFolder:FindFirstChild("EnterVehicleEvent")
+    local carId = valueOf("carId", nil)
+
+    if getNearestSpot and carId then pcall(function() getNearestSpot:InvokeServer(carId) end) end
+    task.wait(0.3)
+    if enterRemote then pcall(function() enterRemote:InvokeServer() end) end
+    task.wait(0.2)
+    return getVehicle() ~= nil
+end
+
+local function fetchRoadPath(startPos, targetPos)
+    local rawNodes = {}
+    if not rawFindPath then 
+        table.insert(rawNodes, targetPos)
+        return rawNodes 
+    end
+
+    local ok, result = pcall(function() return rawFindPath(startPos, targetPos) end)
+
+    if ok and result then
+        local listToParse = result
+        if type(result) == "table" then
+            if type(result.path) == "table" then listToParse = result.path
+            elseif type(result.waypoints) == "table" then listToParse = result.waypoints
+            elseif type(result.nodes) == "table" then listToParse = result.nodes end
+        end
+
+        if type(listToParse) == "table" then
+            for k, node in pairs(listToParse) do
+                if type(k) == "number" then
+                    local pos = VectorUtil.extractVector3(node)
+                    if pos then table.insert(rawNodes, pos) end
+                end
+            end
+        end
+    end
+
+    if #rawNodes == 0 then
+        table.insert(rawNodes, targetPos)
+        return rawNodes
+    end
+
+    local distFirst = (rawNodes[1] - startPos).Magnitude
+    local distLast = (rawNodes[#rawNodes] - startPos).Magnitude
+
+    local waypoints = {}
+    if distLast < distFirst and #rawNodes > 1 then
+        for i = #rawNodes, 1, -1 do
+            table.insert(waypoints, rawNodes[i])
+        end
+    else
+        waypoints = rawNodes
+    end
+
+    return waypoints
+end
+
+local function getEffectiveSpeed(model)
+    local carMaxSpeed = 351
+    if model then
+        carMaxSpeed = tonumber(model:GetAttribute("maxSpeed") or model:GetAttribute("MaxSpeed")) or 351
+    end
+
+    local mode = Settings.speedMode or "Balanced (55% Max)"
+
+    if mode == "Eco (35% Max)" then
+        return math.floor(carMaxSpeed * 0.35)
+    elseif mode == "Balanced (55% Max)" then
+        return math.floor(carMaxSpeed * 0.55)
+    elseif mode == "Sport (80% Max)" then
+        return math.floor(carMaxSpeed * 0.80)
+    elseif mode == "100% Max Speed" then
+        return carMaxSpeed
+    elseif mode == "Custom Limit" then
+        return math.min(Settings.targetSpeed or 85, carMaxSpeed)
+    end
+
+    return math.floor(carMaxSpeed * 0.55)
+end
+
+local function getCarDimensions(model)
+    if not model then return 7.5, 10 end
+    local rawSize = model:GetExtentsSize()
+    local height = math.ceil(rawSize.Y) + 2
+    local maxHorizontal = math.max(rawSize.X, rawSize.Z)
+    local radius = math.ceil(maxHorizontal / 2) + 2.5
+    return math.clamp(radius, 6, 22), math.clamp(height, 4, 12)
+end
+
+local function getBypassWaypoints(startPos, endPos, model)
+    local agentRadius, agentHeight = getCarDimensions(model)
+    local dynamicSpacing = math.clamp(agentRadius * 1.3, 10, 18)
+
+    local path = PathfindingService:CreatePath({
+        AgentRadius = agentRadius,
+        AgentHeight = agentHeight,
+        AgentCanJump = false,
+        WaypointSpacing = dynamicSpacing
+    })
+
+    local success = pcall(function() path:ComputeAsync(startPos, endPos) end)
+    if success and path.Status == Enum.PathStatus.Success then
+        return path:GetWaypoints()
+    end
+    return nil
+end
+
+local function driveAlongNodes(model, targetPart)
+    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    if not primary or not targetPart then return false end
+
+    Logger.log("Route", "Starting route", "info")
+    local waypoints = fetchRoadPath(primary.Position, targetPart.Position)
+    State.isNavigating = true
+
+    for _, part in ipairs(model:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.CanCollide = false
+        end
+    end
+
+    local currentSpeed = 20
+    local currentIndex = 1
+    local lastStuckCheckPos = primary.Position
+    local lastStuckCheckTime = os.clock()
+
+    while Settings.enabled and (isInMission() or State.cachedCustomer ~= nil) and currentIndex <= #waypoints do
+        local dt = RunService.RenderStepped:Wait()
+        local currentPos = primary.Position
+        local nodePos = waypoints[currentIndex]
+
+        local isLastNode = (currentIndex == #waypoints)
+        local groundedTarget = getGroundedPosition(nodePos, model)
+        
+        local maxTargetSpeed = getEffectiveSpeed(model)
+        local threshold = isLastNode and 3.0 or math.clamp(maxTargetSpeed * 0.08, 4.0, 15.0)
+
+        local flatCurrent = Vector3.new(currentPos.X, 0, currentPos.Z)
+        local flatTarget = Vector3.new(groundedTarget.X, 0, groundedTarget.Z)
+        local dist = (flatTarget - flatCurrent).Magnitude
+
+        if dist < threshold then
+            currentIndex = currentIndex + 1
+            lastStuckCheckTime = os.clock()
+            lastStuckCheckPos = primary.Position
+            continue
+        end
+
+        local dirFlat = (flatTarget - flatCurrent).Magnitude > 0.1 and (flatTarget - flatCurrent).Unit or primary.CFrame.LookVector
+
+        if os.clock() - lastStuckCheckTime > 1.2 then
+            local movedDist = (currentPos - lastStuckCheckPos).Magnitude
+
+            if movedDist < 2.5 and dist > 8 then
+                Logger.log("Vehicle", "Застревание! Построение объезда...", "warn")
+
+                primary.AssemblyLinearVelocity = Vector3.zero
+                primary.AssemblyAngularVelocity = Vector3.zero
+
+                local safeBackPos = currentPos - (dirFlat * 8) + Vector3.new(0, 3, 0)
+                model:PivotTo(CFrame.new(safeBackPos, safeBackPos + Vector3.new(dirFlat.X, 0, dirFlat.Z)))
+                task.wait(0.15)
+
+                local bypassWaypoints = getBypassWaypoints(primary.Position, groundedTarget, model)
+
+                if bypassWaypoints and #bypassWaypoints > 1 then
+                    Logger.log("Vehicle", "Маршрут объезда встроен в путь", "info")
+                    local newWaypoints = {}
+                    for k = 1, currentIndex - 1 do table.insert(newWaypoints, waypoints[k]) end
+                    for _, wp in ipairs(bypassWaypoints) do table.insert(newWaypoints, wp.Position) end
+                    for k = currentIndex + 1, #waypoints do table.insert(newWaypoints, waypoints[k]) end
+                    waypoints = newWaypoints
+                else
+                    local sideVector = Vector3.new(-dirFlat.Z, 0, dirFlat.X)
+                    local sidePos = currentPos + (sideVector * 6) + Vector3.new(0, 2, 0)
+                    model:PivotTo(CFrame.new(sidePos, sidePos + Vector3.new(dirFlat.X, 0, dirFlat.Z)))
+                end
+
+                lastStuckCheckTime = os.clock()
+                lastStuckCheckPos = primary.Position
+                continue
+            else
+                lastStuckCheckPos = currentPos
+                lastStuckCheckTime = os.clock()
+            end
+        end
+
+        local distToFinalTarget = (targetPart.Position - currentPos).Magnitude
+        local nodeMaxSpeed = (distToFinalTarget < 120) and math.min(maxTargetSpeed, 60) or maxTargetSpeed
+
+        if isLastNode and dist < 25 then
+            currentSpeed = math.max(12, currentSpeed - (dt * 40))
+        else
+            currentSpeed = math.min(nodeMaxSpeed, currentSpeed + (dt * 45))
+        end
+
+        primary.AssemblyLinearVelocity = Vector3.new(dirFlat.X * currentSpeed, 0, dirFlat.Z * currentSpeed)
+        primary.AssemblyAngularVelocity = Vector3.zero
+
+        local nextY = currentPos.Y + ((groundedTarget.Y - currentPos.Y) * math.min(dt * 10, 1))
+        local nextPos = Vector3.new(currentPos.X, nextY, currentPos.Z)
+
+        local targetCFrame
+        if isLastNode and dist < 18 and targetPart:IsA("BasePart") then
+            local boxRotation = targetPart.CFrame - targetPart.CFrame.Position
+            targetCFrame = CFrame.new(nextPos) * boxRotation
+        else
+            local targetLookPos = nextPos + Vector3.new(dirFlat.X, 0, dirFlat.Z)
+            targetCFrame = CFrame.lookAt(nextPos, targetLookPos)
+        end
+        
+        model:PivotTo(primary.CFrame:Lerp(targetCFrame, math.min(dt * 10, 1)))
+    end
+
+    primary.AssemblyLinearVelocity = Vector3.zero
+    primary.AssemblyAngularVelocity = Vector3.zero
+    State.isNavigating = false
+    return true
+end
+
+local function goToCustomer(carModel, customerCandidate)
+    if not carModel or not customerCandidate or not customerCandidate.part then return false end
+    return driveAlongNodes(carModel, customerCandidate.part)
+end
+
+local function pickupCustomer(model, customer)
+    if not customer or not customer.part then return false end
+
+    State.isPickingUp = true
+    Logger.log("Pickup", "Подъезжаем к клиенту...", "info")
+
+    local primary = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    if not primary then 
+        State.isPickingUp = false
+        return false 
+    end
+
+    local groundTarget = getGroundedPosition(customer.part.Position, model)
+    model:PivotTo(CFrame.new(groundTarget) * (customer.part.CFrame - customer.part.Position))
+    
+    primary.AssemblyLinearVelocity = Vector3.zero
+    primary.AssemblyAngularVelocity = Vector3.zero
+
+    task.wait(Settings.pickupDelay or 0.3)
+
+    -- Активация ProximityPrompt
+    if customer.prompt and typeof(fireproximityprompt) == "function" then
+        pcall(function() fireproximityprompt(customer.prompt) end)
+    end
+
+    local t0 = os.clock()
+    repeat 
+        task.wait(0.1)
+        if customer.prompt and typeof(fireproximityprompt) == "function" and not isInMission() then
+            pcall(function() fireproximityprompt(customer.prompt) end)
+        end
+    until isInMission() or (os.clock() - t0 > 2.2)
+
+    State.isPickingUp = false
+    State.cachedCustomer = nil
+    State.lastCustomerScan = 0
+
+    if isInMission() then
+        State.stats.pickups = State.stats.pickups + 1
+        updateStats()
+        Logger.log("Pickup", "Пассажир в машине!", "success")
+        return true
+    else
+        local part = customer.part
+        State.failedPickups[part] = (State.failedPickups[part] or 0) + 1
+        
+        if State.failedPickups[part] >= 2 then
+            State.ignoredCustomers[part] = os.clock()
+            Logger.log("Pickup", "NPC не отвечает. Пропускаем этого клиента...", "warn")
+        end
+    end
+    return false
+end
+
+local function finishDestination(model, destination)
+    Logger.log("Delivery", "Approaching destination", "info")
+    driveAlongNodes(model, destination)
+
+    task.wait(math.random(5, 15) / 100)
+
+    State.arrivalKeyDown = true
+    pcall(function() VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.LeftShift, false, game) end)
+
+    local startTime = os.clock()
+    repeat 
+        task.wait(0.1)
+        if model.PrimaryPart then
+            model.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
+            model.PrimaryPart.AssemblyAngularVelocity = Vector3.zero
+        end
+    until not destinationPart() or not Settings.enabled or not isInMission() or (os.clock() - startTime > Settings.arrivalTimeout)
+
+    releaseArrivalKey()
+
+    if not isInMission() then
+        State.stats.deliveries = State.stats.deliveries + 1
+        State.lastDeliveryTime = os.clock()
+        State.cachedCustomer = nil
+        State.lastCustomerScan = 0
+        updateStats()
+        Logger.log("Delivery", "Заказ успешно завершен!", "success")
+    else
+        Logger.log("Delivery", "Таймаут сдачи заказа", "warn")
+    end
+
+    task.wait(0.5)
+end
+
+local function farmStep()
+    if State.isPickingUp then
+        task.wait(0.1)
+        return
+    end
+
+    local character, humanoid, root = characterParts()
+    if not character or not humanoid or not root then
+        task.wait(0.5)
+        return
+    end
+
+    if humanoid.SeatPart == nil and Settings.autoEnter then
+        enterVehicle()
+        task.wait(0.2)
+        return
+    end
+
+    local model = getVehicle()
+    if not model then
+        task.wait(0.5)
+        return
+    end
+
+    if isInMission() then
+        local destination = destinationPart()
+        if destination then
+            finishDestination(model, destination)
+        else
+            task.wait(0.2)
+        end
+        return
+    end
+
+    releaseArrivalKey()
+
+    local cooldownLeft = Settings.orderCooldown - (os.clock() - State.lastDeliveryTime)
+    if cooldownLeft > 0 then
+        task.wait(math.min(cooldownLeft, 0.2))
+        return
+    end
+
+    local customer = getCustomer(root)
+    if customer then
+        goToCustomer(model, customer)
+        pickupCustomer(model, customer)
+    else
+        task.wait(0.2)
+    end
+end
+
+-- ИНИЦИАЛИЗАЦИЯ RAYFIELD UI
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Taxi Boss v17.3 Restored",
+    LoadingTitle = "Загрузка...",
+    LoadingSubtitle = "Prompt & Height Fix",
+    ConfigurationSaving = { Enabled = false },
+    KeySystem = false,
+})
+
+local FarmTab = Window:CreateTab("Farm", 4483362458)
+local TuningTab = Window:CreateTab("Settings", 4483362458)
+local StatsTab = Window:CreateTab("Stats", 4483362458)
+
+FarmTab:CreateToggle({
+    Name = "Auto Farm",
+    CurrentValue = false,
+    Flag = "AutoCustomers",
+    Callback = function(value)
+        Settings.enabled = value
+        State.cachedCustomer = nil
+        releaseArrivalKey()
+        Logger.log("System", value and "Auto farm enabled" or "Auto farm disabled", "info")
+    end,
+})
+
+FarmTab:CreateToggle({
+    Name = "Allow Crime / Wanted Orders",
+    CurrentValue = false,
+    Flag = "CrimeAllowed",
+    Callback = function(value)
+        Settings.crimeAllowed = value
+        State.cachedCustomer = nil
+        State.lastCustomerScan = 0
+    end,
+})
+
+FarmTab:CreateDropdown({
+    Name = "Customer Priority",
+    Options = { "Fastest Trip", "Nearest Pickup", "Best Rating", "Smallest Group" },
+    CurrentOption = "Fastest Trip",
+    Flag = "CustomerPriority",
+    Callback = function(value)
+        Settings.customerMode = type(value) == "table" and value[1] or value
+        State.cachedCustomer = nil
+        State.lastCustomerScan = 0
+    end,
+})
+
+TuningTab:CreateSlider({
+    Name = "Макс. Радиус поиска клиентов",
+    Range = {500, 10000},
+    Increment = 250,
+    Suffix = "studs",
+    CurrentValue = Settings.maxSearchRadius,
+    Flag = "MaxSearchRadiusSlider",
+    Callback = function(Value)
+        Settings.maxSearchRadius = Value
+    end,
+})
+
+TuningTab:CreateDropdown({
+    Name = "Car Speed Mode",
+    Options = { 
+        "Eco (35% Max)", 
+        "Balanced (55% Max)", 
+        "Sport (80% Max)", 
+        "100% Max Speed", 
+        "Custom Limit" 
+    },
+    CurrentOption = "Balanced (55% Max)",
+    Flag = "CarSpeedMode",
+    Callback = function(value)
+        Settings.speedMode = type(value) == "table" and value[1] or value
+    end,
+})
+
+TuningTab:CreateButton({
+    Name = "Force Stop & Destroy UI",
+    Callback = function() 
+        State.shutdown() 
+    end,
+})
+
+State.statLabels.pickups = StatsTab:CreateLabel("Pickups: 0")
+State.statLabels.deliveries = StatsTab:CreateLabel("Deliveries: 0")
+State.statLabels.errors = StatsTab:CreateLabel("Errors: 0")
+
+updateStats()
+Logger.log("System", "Script ready", "success")
+
+task.spawn(function()
+    while State.running do
+        if Settings.enabled then
+            local ok, err = pcall(farmStep)
+            if not ok then
+                State.stats.errors = State.stats.errors + 1
+                updateStats()
+                Logger.log("System", tostring(err), "error")
+                releaseArrivalKey()
+                task.wait(0.5)
+            end
+        else
+            releaseArrivalKey()
+            task.wait(0.2)
+        end
+        task.wait(0.02)
+    end
+    releaseArrivalKey()
+end)
